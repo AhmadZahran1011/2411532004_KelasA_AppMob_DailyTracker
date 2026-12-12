@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,7 +13,7 @@ class TasksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<TaskProvider>(
       builder: (context, provider, child) {
-        if (provider.isLoading) {
+        if (provider.isLoading && provider.tasks.isEmpty) {
           return const Center(
             child: CircularProgressIndicator(
               color: AppColors.primary,
@@ -20,9 +21,10 @@ class TasksPage extends StatelessWidget {
           );
         }
 
-        if (provider.error != null) {
-          return Center(
-            child: Text(provider.error!),
+        if (provider.error != null && provider.tasks.isEmpty) {
+          return _ErrorView(
+            message: provider.error!,
+            onRetry: provider.loadTasks,
           );
         }
 
@@ -30,79 +32,136 @@ class TasksPage extends StatelessWidget {
 
         return Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20,
-                12,
-                20,
-                10,
-              ),
-              child: Column(
-                children: [
-                  // SUMMARY
-                  Row(
-                    children: [
-                      _SummaryCard(
-                        title: 'All',
-                        value: provider.totalTasks,
-                      ),
-                      const SizedBox(width: 10),
-                      _SummaryCard(
-                        title: 'Done',
-                        value: provider.completedTasks,
-                      ),
-                      const SizedBox(width: 10),
-                      _SummaryCard(
-                        title: 'Pending',
-                        value: provider.pendingTasks,
-                      ),
-                    ],
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: provider.loadTasks,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    20,
+                    18,
+                    20,
+                    12,
                   ),
+                  children: [
+                    // HEADER
+                    const Text(
+                      'My Tasks',
+                      style: TextStyle(
+                        fontSize: 25,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'Organize your day, one task at a time.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 22),
 
-                  // FILTER
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
+                    // SUMMARY
+                    Row(
                       children: [
-                        _FilterButton(
-                          label: 'All',
-                          value: TaskFilter.all,
-                          selected: provider.filter,
+                        _SummaryCard(
+                          title: 'All Tasks',
+                          value: provider.totalTasks,
+                          icon: Icons.assignment_outlined,
                         ),
-                        _FilterButton(
-                          label: 'Pending',
-                          value: TaskFilter.pending,
-                          selected: provider.filter,
+                        const SizedBox(width: 10),
+                        _SummaryCard(
+                          title: 'Completed',
+                          value: provider.completedTasks,
+                          icon: Icons.check_circle_outline,
                         ),
-                        _FilterButton(
-                          label: 'Completed',
-                          value: TaskFilter.completed,
-                          selected: provider.filter,
+                        const SizedBox(width: 10),
+                        _SummaryCard(
+                          title: 'Pending',
+                          value: provider.pendingTasks,
+                          icon: Icons.pending_actions,
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
 
-            Expanded(
-              child: tasks.isEmpty
-                  ? const _EmptyTasks()
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(
-                        20,
-                        8,
-                        20,
-                        20,
+                    const SizedBox(height: 18),
+
+                    // PROGRESS CARD
+                    _ProgressCard(
+                      progress: provider.progress,
+                      completed: provider.completedTasks,
+                      total: provider.totalTasks,
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // TASK FILTER
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Your Activities',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        Text(
+                          '${tasks.length} tasks',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _FilterButton(
+                            label: 'All',
+                            value: TaskFilter.all,
+                            selected: provider.filter,
+                          ),
+                          _FilterButton(
+                            label: 'Pending',
+                            value: TaskFilter.pending,
+                            selected: provider.filter,
+                          ),
+                          _FilterButton(
+                            label: 'Completed',
+                            value: TaskFilter.completed,
+                            selected: provider.filter,
+                          ),
+                        ],
                       ),
-                      itemCount: tasks.length,
-                      itemBuilder: (context, index) {
-                        final task = tasks[index];
+                    ),
 
-                        return _TaskCard(
+                    const SizedBox(height: 16),
+
+                    // ERROR MESSAGE
+                    if (provider.error != null) ...[
+                      _ErrorBanner(
+                        message: provider.error!,
+                        onClose: provider.clearError,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+
+                    // TASK LIST
+                    if (tasks.isEmpty)
+                      const _EmptyTasks()
+                    else
+                      ...tasks.map(
+                        (task) => _TaskCard(
                           task: task,
                           onToggle: () {
                             if (task.id != null) {
@@ -118,11 +177,14 @@ class TasksPage extends StatelessWidget {
                           onDelete: () {
                             _confirmDelete(context, task);
                           },
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
 
+            // ADD TASK BUTTON
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 20,
@@ -133,16 +195,15 @@ class TasksPage extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    _showTaskForm(context);
-                  },
-                  icon: const Icon(Icons.add),
+                  onPressed: () => _showTaskForm(context),
+                  icon: const Icon(Icons.add_rounded),
                   label: const Text('Add New Task'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(
-                      vertical: 15,
+                      vertical: 16,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -172,6 +233,9 @@ class TasksPage extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           title: const Text('Delete Task?'),
           content: Text(
             'Are you sure you want to delete "${task.title}"?',
@@ -186,7 +250,9 @@ class TasksPage extends StatelessWidget {
             TextButton(
               onPressed: () async {
                 if (task.id != null) {
-                  await context.read<TaskProvider>().deleteTask(task.id!);
+                  await context
+                      .read<TaskProvider>()
+                      .deleteTask(task.id!);
                 }
 
                 if (dialogContext.mounted) {
@@ -212,10 +278,12 @@ class TasksPage extends StatelessWidget {
 class _SummaryCard extends StatelessWidget {
   final String title;
   final int value;
+  final IconData icon;
 
   const _SummaryCard({
     required this.title,
     required this.value,
+    required this.icon,
   });
 
   @override
@@ -223,15 +291,21 @@ class _SummaryCard extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(
-          vertical: 15,
-          horizontal: 8,
+          vertical: 14,
+          horizontal: 5,
         ),
         decoration: BoxDecoration(
           color: AppColors.lightGreen,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(15),
         ),
         child: Column(
           children: [
+            Icon(
+              icon,
+              color: AppColors.secondary,
+              size: 20,
+            ),
+            const SizedBox(height: 8),
             Text(
               '$value',
               style: const TextStyle(
@@ -243,13 +317,95 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               title,
+              textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 10,
                 color: AppColors.secondary,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// PROGRESS CARD
+// ==========================================
+
+class _ProgressCard extends StatelessWidget {
+  final double progress;
+  final int completed;
+  final int total;
+
+  const _ProgressCard({
+    required this.progress,
+    required this.completed,
+    required this.total,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Daily Progress',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                '${(progress * 100).round()}%',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 9,
+              backgroundColor: AppColors.lightGreen,
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '$completed of $total tasks completed',
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -275,7 +431,7 @@ class _FilterButton extends StatelessWidget {
     final isSelected = selected == value;
 
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 9),
       child: ChoiceChip(
         label: Text(label),
         selected: isSelected,
@@ -287,8 +443,16 @@ class _FilterButton extends StatelessWidget {
         labelStyle: TextStyle(
           color: isSelected ? Colors.white : AppColors.primary,
           fontWeight: FontWeight.w600,
+          fontSize: 12,
         ),
         side: BorderSide.none,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 9,
+          vertical: 5,
+        ),
       ),
     );
   }
@@ -319,12 +483,27 @@ class _TaskCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: task.isCompleted
+              ? AppColors.lightGreen
+              : Colors.transparent,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Checkbox(
             value: task.isCompleted,
             activeColor: AppColors.primary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(5),
+            ),
             onChanged: (_) => onToggle(),
           ),
           Expanded(
@@ -346,17 +525,42 @@ class _TaskCard extends StatelessWidget {
                           : AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    '${task.time} • ${task.date.day}/'
-                    '${task.date.month}/${task.date.year}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.access_time_rounded,
+                        size: 13,
+                        color: AppColors.secondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        task.time,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 12,
+                        color: AppColors.secondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${task.date.day}/'
+                        '${task.date.month}/'
+                        '${task.date.year}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                   if (task.description.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Text(
                       task.description,
                       maxLines: 2,
@@ -367,6 +571,8 @@ class _TaskCard extends StatelessWidget {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 7),
+                  _TaskStatus(isCompleted: task.isCompleted),
                 ],
               ),
             ),
@@ -376,18 +582,78 @@ class _TaskCard extends StatelessWidget {
               if (value == 'edit') onEdit();
               if (value == 'delete') onDelete();
             },
+            icon: const Icon(
+              Icons.more_vert,
+              color: AppColors.textSecondary,
+            ),
             itemBuilder: (_) => const [
               PopupMenuItem(
                 value: 'edit',
-                child: Text('Edit Task'),
+                child: Row(
+                  children: [
+                    Icon(Icons.edit_outlined, size: 18),
+                    SizedBox(width: 9),
+                    Text('Edit Task'),
+                  ],
+                ),
               ),
               PopupMenuItem(
                 value: 'delete',
-                child: Text('Delete Task'),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete_outline,
+                      color: Colors.red,
+                      size: 18,
+                    ),
+                    SizedBox(width: 9),
+                    Text('Delete Task'),
+                  ],
+                ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ==========================================
+// TASK STATUS
+// ==========================================
+
+class _TaskStatus extends StatelessWidget {
+  final bool isCompleted;
+
+  const _TaskStatus({
+    required this.isCompleted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isCompleted
+        ? AppColors.secondary
+        : Colors.orange.shade700;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: isCompleted
+            ? AppColors.lightGreen
+            : Colors.orange.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        isCompleted ? 'Completed' : 'Pending',
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -402,31 +668,133 @@ class _EmptyTasks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 55),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(
+              Icons.task_alt_rounded,
+              size: 65,
+              color: AppColors.secondary.withValues(alpha: 0.7),
+            ),
+            const SizedBox(height: 15),
+            const Text(
+              'No tasks found',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Add a new task to get started.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// ERROR VIEW
+// ==========================================
+
+class _ErrorView extends StatelessWidget {
+  final String message;
+  final Future<void> Function() onRetry;
+
+  const _ErrorView({
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(
-            Icons.task_alt_rounded,
-            size: 65,
-            color: AppColors.secondary,
+      child: Padding(
+        padding: const EdgeInsets.all(25),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              color: Colors.redAccent,
+              size: 50,
+            ),
+            const SizedBox(height: 15),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 18),
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Try Again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// ERROR BANNER
+// ==========================================
+
+class _ErrorBanner extends StatelessWidget {
+  final String message;
+  final VoidCallback onClose;
+
+  const _ErrorBanner({
+    required this.message,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.red.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.error_outline,
+            color: Colors.redAccent,
+            size: 20,
           ),
-          SizedBox(height: 15),
-          Text(
-            'No tasks found',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 17,
-              color: AppColors.primary,
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: Colors.redAccent,
+                fontSize: 11,
+              ),
             ),
           ),
-          SizedBox(height: 5),
-          Text(
-            'Add a new task to get started.',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-            ),
+          IconButton(
+            onPressed: onClose,
+            icon: const Icon(Icons.close, size: 18),
+            color: Colors.redAccent,
+            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
@@ -480,9 +848,10 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
 
     if (task != null && task.time.contains(':')) {
       final parts = task.time.split(':');
-      final hour = int.tryParse(parts[0].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+
+      final hour = int.tryParse(parts[0]) ?? 0;
       final minute = parts.length > 1
-          ? (int.tryParse(parts[1].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
+          ? int.tryParse(parts[1]) ?? 0
           : 0;
 
       _selectedTime = TimeOfDay(
@@ -507,9 +876,19 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+              primary: AppColors.primary,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
-    if (date != null) {
+    if (date != null && mounted) {
       setState(() {
         _selectedDate = date;
       });
@@ -520,9 +899,19 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
     final time = await showTimePicker(
       context: context,
       initialTime: _selectedTime,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+              primary: AppColors.primary,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
-    if (time != null) {
+    if (time != null && mounted) {
       setState(() {
         _selectedTime = time;
       });
@@ -553,20 +942,19 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       isCompleted: widget.task?.isCompleted ?? false,
     );
 
-    try {
-      final provider = context.read<TaskProvider>();
+    final provider = context.read<TaskProvider>();
+    provider.clearError();
 
-      if (isEditing) {
-        await provider.updateTask(task);
-      } else {
-        await provider.addTask(task);
-      }
+    if (isEditing) {
+      await provider.updateTask(task);
+    } else {
+      await provider.addTask(task);
+    }
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      Navigator.pop(context);
-    } catch (e) {
-      if (!mounted) return;
+    if (provider.error != null) {
+      final errorMessage = provider.error!;
 
       setState(() {
         _isSaving = false;
@@ -574,15 +962,34 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal menyimpan tugas: $e'),
+          content: Text(errorMessage),
+          backgroundColor: Colors.redAccent,
         ),
       );
+
+      return;
     }
+
+    Navigator.pop(context);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isEditing
+              ? 'Task updated successfully.'
+              : 'Task added successfully.',
+        ),
+        backgroundColor: AppColors.primary,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
       title: Text(
         isEditing ? 'Edit Task' : 'Create New Task',
         style: const TextStyle(
@@ -596,13 +1003,24 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // TITLE
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
                   labelText: 'Task Title',
                   hintText: 'Enter your task name',
-                  prefixIcon: Icon(Icons.task_alt),
-                  border: OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.task_alt),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -612,48 +1030,51 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 15),
+
+              // DESCRIPTION
               TextFormField(
                 controller: _descriptionController,
+                textCapitalization: TextCapitalization.sentences,
                 maxLines: 3,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Description',
                   hintText: 'Enter task description',
-                  prefixIcon: Icon(Icons.description_outlined),
-                  border: OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.description_outlined),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
               ),
+
               const SizedBox(height: 15),
 
               // DATE PICKER
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.calendar_today,
-                  color: AppColors.secondary,
-                ),
-                title: const Text('Date'),
-                subtitle: Text(
-                  '${_selectedDate.day}/'
-                  '${_selectedDate.month}/'
-                  '${_selectedDate.year}',
-                ),
-                trailing: const Icon(Icons.edit_calendar),
+              _DateTimeTile(
+                icon: Icons.calendar_today_outlined,
+                title: 'Date',
+                value:
+                    '${_selectedDate.day}/'
+                    '${_selectedDate.month}/'
+                    '${_selectedDate.year}',
                 onTap: _pickDate,
               ),
 
+              const SizedBox(height: 5),
+
               // TIME PICKER
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.access_time,
-                  color: AppColors.secondary,
-                ),
-                title: const Text('Time'),
-                subtitle: Text(
-                  _selectedTime.format(context),
-                ),
-                trailing: const Icon(Icons.schedule),
+              _DateTimeTile(
+                icon: Icons.access_time_rounded,
+                title: 'Time',
+                value: _selectedTime.format(context),
                 onTap: _pickTime,
               ),
             ],
@@ -662,7 +1083,9 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _isSaving ? null : () => Navigator.pop(context),
+          onPressed: _isSaving
+              ? null
+              : () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
         ElevatedButton(
@@ -670,6 +1093,9 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           child: _isSaving
               ? const SizedBox(
@@ -683,6 +1109,54 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
               : Text(isEditing ? 'Update' : 'Save Task'),
         ),
       ],
+    );
+  }
+}
+
+// ==========================================
+// DATE & TIME TILE
+// ==========================================
+
+class _DateTimeTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+
+  const _DateTimeTile({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        icon,
+        color: AppColors.secondary,
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        value,
+        style: const TextStyle(
+          fontSize: 12,
+          color: AppColors.textSecondary,
+        ),
+      ),
+      trailing: const Icon(
+        Icons.edit_calendar_outlined,
+        color: AppColors.secondary,
+      ),
+      onTap: onTap,
     );
   }
 }
