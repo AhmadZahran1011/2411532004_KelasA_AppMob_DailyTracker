@@ -16,32 +16,55 @@ class Task {
     this.isCompleted = false,
   });
 
-  // Mengubah objek Task menjadi Map
-  // agar dapat disimpan di SQLite.
+  // =====================================
+  // VALIDATION
+  // =====================================
+
+  bool get isValid {
+    return title.trim().isNotEmpty &&
+        time.isNotEmpty;
+  }
+
+  // =====================================
+  // TASK STATUS
+  // =====================================
+
+  bool get isPending => !isCompleted;
+
+  // =====================================
+  // CONVERT TASK TO MAP
+  // =====================================
+
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'title': title,
-      'description': description,
+      if (id != null) 'id': id,
+      'title': title.trim(),
+      'description': description.trim(),
       'date': date.toIso8601String(),
       'time': time,
       'is_completed': isCompleted ? 1 : 0,
     };
   }
 
-  // Mengubah data SQLite menjadi objek Task.
+  // =====================================
+  // CONVERT MAP TO TASK
+  // =====================================
+
   factory Task.fromMap(Map<String, dynamic> map) {
     return Task(
-      id: map['id'] as int,
+      id: map['id'] as int?,
       title: map['title'] as String,
-      description: map['description'] as String,
+      description: map['description'] as String? ?? '',
       date: DateTime.parse(map['date'] as String),
       time: map['time'] as String,
       isCompleted: map['is_completed'] == 1,
     );
   }
 
-  // Membuat salinan objek dengan perubahan tertentu.
+  // =====================================
+  // COPY TASK WITH NEW VALUES
+  // =====================================
+
   Task copyWith({
     int? id,
     String? title,
@@ -60,4 +83,3 @@ class Task {
     );
   }
 }
-
