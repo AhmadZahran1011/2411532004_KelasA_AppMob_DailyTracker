@@ -572,6 +572,27 @@ class _TaskCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 7),
+                  if (task.isOverdue)
+                  Container(
+                    margin: const EdgeInsets.only(top: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Overdue',
+                      style: TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  )
+                else
                   _TaskStatus(isCompleted: task.isCompleted),
                 ],
               ),

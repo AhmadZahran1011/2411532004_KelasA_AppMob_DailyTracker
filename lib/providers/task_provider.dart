@@ -35,10 +35,36 @@ class TaskProvider extends ChangeNotifier {
   int get pendingTasks =>
       _tasks.where((task) => !task.isCompleted).length;
 
+  int get overdueTasks =>
+      _tasks.where((task) => task.isOverdue).length;
+
+  int get todayTasks =>
+      _tasks.where((task) => task.isToday).length;
+
+  int get upcomingTasks =>
+      _tasks.where((task) => task.isUpcoming).length;
+
+  int get completedTodayTasks =>
+      _tasks.where((task) => task.isToday && task.isCompleted).length;
+
   double get progress {
     if (_tasks.isEmpty) return 0;
     return completedTasks / totalTasks;
   }
+
+  double get todayProgress {
+    if (todayTasks == 0) return 0;
+    return completedTodayTasks / todayTasks;
+  }
+
+  List<Task> get todayTaskList =>
+      _tasks.where((task) => task.isToday).toList();
+
+  List<Task> get upcomingTaskList =>
+      _tasks.where((task) => task.isUpcoming).toList();
+
+  List<Task> get overdueTaskList =>
+      _tasks.where((task) => task.isOverdue).toList();
 
   List<Task> get filteredTasks {
     switch (_filter) {
@@ -57,16 +83,13 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
-  // Memuat seluruh tugas dari SQLite.
   Future<void> loadTasks() async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      final loadedTasks = await _database.getAllTasks();
-
-      _tasks = loadedTasks;
+      _tasks = await _database.getAllTasks();
       _sortTasks();
     } catch (e) {
       _setError('Gagal memuat tugas: $e');
@@ -76,25 +99,31 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
-  // Menambahkan tugas baru.
   Future<void> addTask(Task task) async {
     _error = null;
 
+    if (!task.isValid) {
+      _setError('Data tugas tidak valid.');
+      return;
+    }
+
     try {
       final id = await _database.insertTask(task);
-
       _tasks.add(task.copyWith(id: id));
       _sortTasks();
-
       notifyListeners();
     } catch (e) {
       _setError('Gagal menambahkan tugas: $e');
     }
   }
 
-  // Memperbarui data tugas.
   Future<void> updateTask(Task task) async {
     _error = null;
+
+    if (!task.isValid) {
+      _setError('Data tugas tidak valid.');
+      return;
+    }
 
     try {
       await _database.updateTask(task);
@@ -114,7 +143,6 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
-  // Mengubah status selesai atau belum selesai.
   Future<void> toggleTask(int id) async {
     final index = _tasks.indexWhere(
       (task) => task.id == id,
@@ -129,49 +157,38 @@ class TaskProvider extends ChangeNotifier {
     await updateTask(updatedTask);
   }
 
-  // Menghapus tugas berdasarkan ID.
   Future<void> deleteTask(int id) async {
     _error = null;
 
     try {
       await _database.deleteTask(id);
-
       _tasks.removeWhere((task) => task.id == id);
-
       notifyListeners();
     } catch (e) {
       _setError('Gagal menghapus tugas: $e');
     }
   }
 
-  // Mengubah filter daftar tugas.
   void setFilter(TaskFilter filter) {
     _filter = filter;
     notifyListeners();
   }
 
-  // Menghapus pesan error.
   void clearError() {
     _error = null;
     notifyListeners();
   }
 
-  // Menyimpan pesan error dan memperbarui UI.
   void _setError(String message) {
     _error = message;
     notifyListeners();
   }
 
-  // Mengurutkan tugas berdasarkan tanggal dan waktu.
   void _sortTasks() {
     _tasks.sort((a, b) {
-      final dateComparison = a.date.compareTo(b.date);
-
-      if (dateComparison != 0) {
-        return dateComparison;
-      }
-
-      return a.time.compareTo(b.time);
+      return a.scheduledDateTime.compareTo(
+        b.scheduledDateTime,
+      );
     });
   }
 }
