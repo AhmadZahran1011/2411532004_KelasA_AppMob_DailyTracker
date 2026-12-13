@@ -99,6 +99,36 @@ class TasksPage extends StatelessWidget {
                     const SizedBox(height: 24),
 
                     // TASK FILTER
+                    // SEARCH FIELD
+                    TextField(
+                      onChanged: provider.setSearchQuery,
+                      decoration: InputDecoration(
+                        hintText: 'Search your tasks...',
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: AppColors.secondary,
+                        ),
+                        suffixIcon: provider.searchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  provider.setSearchQuery('');
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -121,7 +151,51 @@ class TasksPage extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 12),
+                    Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Sort by',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      DropdownButton<TaskSort>(
+                        value: provider.sort,
+                        underline: const SizedBox(),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: AppColors.primary,
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: TaskSort.nearest,
+                            child: Text('Nearest'),
+                          ),
+                          DropdownMenuItem(
+                            value: TaskSort.latest,
+                            child: Text('Latest'),
+                          ),
+                          DropdownMenuItem(
+                            value: TaskSort.nameAscending,
+                            child: Text('Name A-Z'),
+                          ),
+                          DropdownMenuItem(
+                            value: TaskSort.nameDescending,
+                            child: Text('Name Z-A'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            provider.setSort(value);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
 
+                  const SizedBox(height: 10),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
