@@ -1,16 +1,17 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'utils/app_theme.dart';
 import 'pages/dashboard_page.dart';
-import 'package:provider/provider.dart';
-
-import 'providers/task_provider.dart';
 import 'pages/tasks_page.dart';
+import 'pages/habit_tracker_page.dart';
+import 'providers/task_provider.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const DailyTrackerApp());
 }
-
 
 class DailyTrackerApp extends StatelessWidget {
   const DailyTrackerApp({super.key});
@@ -20,7 +21,6 @@ class DailyTrackerApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => TaskProvider()..loadTasks(),
       child: MaterialApp(
-        title: 'Daily Tracker 2004',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         home: const MainNavigationPage(),
@@ -28,7 +28,6 @@ class DailyTrackerApp extends StatelessWidget {
     );
   }
 }
-
 
 // ==========================================
 // MAIN NAVIGATION
@@ -38,10 +37,12 @@ class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
   @override
-  State<MainNavigationPage> createState() => _MainNavigationPageState();
+  State<MainNavigationPage> createState() =>
+      _MainNavigationPageState();
 }
 
-class _MainNavigationPageState extends State<MainNavigationPage> {
+class _MainNavigationPageState
+    extends State<MainNavigationPage> {
   int _selectedIndex = 0;
 
   final List<String> _titles = [
@@ -63,11 +64,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     final pages = [
       DashboardPage(onNavigate: _selectTab),
       const TasksPage(),
-      const FeaturePlaceholder(
-        title: 'Habit Tracker',
-        description: 'Build positive daily habits.',
-        icon: Icons.repeat_rounded,
-      ),
+      const HabitTrackerPage(),
       const FeaturePlaceholder(
         title: 'My Schedule',
         description: 'Organize your daily schedule.',
@@ -84,9 +81,11 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       appBar: AppBar(
         title: Text(
           _titles[_selectedIndex],
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 19,
+          ),
         ),
-
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -100,22 +99,24 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
                   ),
                 );
               },
-              icon: const Icon(Icons.account_circle_outlined, size: 27),
+              icon: const Icon(
+                Icons.account_circle_outlined,
+                size: 27,
+              ),
             ),
           ),
         ],
       ),
-
-      body: IndexedStack(index: _selectedIndex, children: pages),
-
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: pages,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectTab,
-
         backgroundColor: Colors.white,
         indicatorColor: AppColors.lightGreen,
         elevation: 0,
-
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -179,11 +180,13 @@ class FeaturePlaceholder extends StatelessWidget {
                 color: AppColors.lightGreen,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.primary, size: 42),
+              child: Icon(
+                icon,
+                color: AppColors.primary,
+                size: 42,
+              ),
             ),
-
             const SizedBox(height: 20),
-
             Text(
               title,
               style: const TextStyle(
@@ -192,17 +195,15 @@ class FeaturePlaceholder extends StatelessWidget {
                 color: AppColors.primary,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               description,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+              ),
             ),
-
             const SizedBox(height: 15),
-
             const Text(
               'Coming Soon',
               style: TextStyle(
