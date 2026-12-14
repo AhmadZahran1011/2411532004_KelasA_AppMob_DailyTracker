@@ -10,9 +10,11 @@ class HabitProvider extends ChangeNotifier {
   final Map<int, Set<String>> _completionDates = {};
 
   bool _isLoading = false;
+  String? _error;
 
-  List<Habit> get habits => _habits;
+  List<Habit> get habits => List.unmodifiable(_habits);
   bool get isLoading => _isLoading;
+  String? get error => _error;
 
   DateTime get today {
     final now = DateTime.now();
@@ -48,6 +50,7 @@ class HabitProvider extends ChangeNotifier {
 
   Future<void> loadHabits() async {
     _isLoading = true;
+    _error = null;
     notifyListeners();
 
     try {
@@ -67,6 +70,8 @@ class HabitProvider extends ChangeNotifier {
           today,
         );
       }
+    } catch (e) {
+      _error = 'Gagal memuat habit: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -91,7 +96,15 @@ class HabitProvider extends ChangeNotifier {
   Future<void> toggleCompletion(Habit habit) async {
     if (habit.id == null) return;
 
-    await _database.toggleHabitCompletion(habit.id!, today);
+    try {
+      await _database.toggleHabitCompletion(habit.id!, today);
+    } catch (e) {
+      _error = 'Gagal memperbarui habit: $e';
+      notifyListeners();
+      return;
+    }
+
+    _error = null;
 
     final date = _dateKey(today);
     final dates = _completionDates.putIfAbsent(

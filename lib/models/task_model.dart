@@ -43,7 +43,8 @@ class Task {
   DateTime get scheduledDateTime {
     final parts = time.split(':');
     final hour = int.tryParse(parts[0]) ?? 0;
-    final minute = int.tryParse(parts[1]) ?? 0;
+    final minute =
+        parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
 
     return DateTime(
       date.year,

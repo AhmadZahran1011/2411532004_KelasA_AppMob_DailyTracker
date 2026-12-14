@@ -54,6 +54,39 @@ class HabitTrackerPage extends StatelessWidget {
             children: [
               _buildHeader(context),
               const SizedBox(height: 20),
+              if (provider.error != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.redAccent,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          provider.error!,
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: provider.loadHabits,
+                        child: const Text('Coba lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               _buildProgressCard(provider),
               const SizedBox(height: 24),
               _buildWeeklyOverview(provider),
@@ -414,172 +447,15 @@ class HabitTrackerPage extends StatelessWidget {
   Future<void> _showHabitDialog(
     BuildContext context, {
     Habit? habit,
-  }) async {
-    final provider = context.read<HabitProvider>();
-    final formKey = GlobalKey<FormState>();
-    final titleController = TextEditingController(
-      text: habit?.title ?? '',
-    );
-    final descriptionController = TextEditingController(
-      text: habit?.description ?? '',
-    );
-
-    int selectedIcon = habit?.iconCode ?? Icons.flag_rounded.codePoint;
-    int selectedColor =
-        habit?.colorValue ?? AppColors.secondary.toARGB32();
-
-    await showDialog(
+  }) {
+    return showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (statefulContext, setDialogState) {
-            return AlertDialog(
-              title: Text(habit == null ? 'Add New Habit' : 'Edit Habit'),
-              content: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TextFormField(
-                        controller: titleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Habit Name',
-                          hintText: 'Contoh: Reading Book',
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Nama habit wajib diisi';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: descriptionController,
-                        decoration: const InputDecoration(
-                          labelText: 'Description',
-                          hintText: 'Deskripsi singkat habit',
-                        ),
-                        maxLines: 2,
-                      ),
-                      const SizedBox(height: 18),
-                      const Text(
-                        'Choose Icon',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _habitIcons.map((icon) {
-                          final selected =
-                              selectedIcon == icon.codePoint;
-
-                          return ChoiceChip(
-                            selected: selected,
-                            label: Icon(icon, size: 20),
-                            onSelected: (_) {
-                              setDialogState(() {
-                                selectedIcon = icon.codePoint;
-                              });
-                            },
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 14),
-                      const Text(
-                        'Choose Color',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: _habitColors.map((color) {
-                          final colorValue = color.toARGB32();
-                          final selected = selectedColor == colorValue;
-
-                          return GestureDetector(
-                            onTap: () {
-                              setDialogState(() {
-                                selectedColor = colorValue;
-                              });
-                            },
-                            child: CircleAvatar(
-                              radius: 17,
-                              backgroundColor: color,
-                              child: selected
-                                  ? const Icon(
-                                      Icons.check,
-                                      color: Colors.white,
-                                      size: 18,
-                                    )
-                                  : null,
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    if (!formKey.currentState!.validate()) return;
-
-                    final now = DateTime.now();
-
-                    final newHabit = Habit(
-                      id: habit?.id,
-                      title: titleController.text.trim(),
-                      description:
-                          descriptionController.text.trim(),
-                      iconCode: selectedIcon,
-                      colorValue: selectedColor,
-                      createdAt: habit?.createdAt ??
-                          now.toIso8601String(),
-                      isActive: true,
-                    );
-
-                    try {
-                      if (habit == null) {
-                        await provider.addHabit(newHabit);
-                      } else {
-                        await provider.updateHabit(newHabit);
-                      }
-
-                      if (dialogContext.mounted) {
-                        Navigator.pop(dialogContext);
-                      }
-                    } catch (error) {
-                      if (dialogContext.mounted) {
-                        ScaffoldMessenger.of(dialogContext)
-                            .showSnackBar(
-                          SnackBar(
-                            content: Text('Gagal menyimpan habit: $error'),
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  child: const Text('Save'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => _HabitFormDialog(
+        habit: habit,
+        icons: _habitIcons,
+        colors: _habitColors,
+      ),
     );
-
-    titleController.dispose();
-    descriptionController.dispose();
   }
 
   Future<void> _confirmDelete(
@@ -615,5 +491,224 @@ class HabitTrackerPage extends StatelessWidget {
     if (confirmed == true && habit.id != null) {
       await provider.deleteHabit(habit.id!);
     }
+  }
+}
+
+// ==========================================
+// HABIT FORM DIALOG
+// ==========================================
+
+class _HabitFormDialog extends StatefulWidget {
+  final Habit? habit;
+  final List<IconData> icons;
+  final List<Color> colors;
+
+  const _HabitFormDialog({
+    this.habit,
+    required this.icons,
+    required this.colors,
+  });
+
+  @override
+  State<_HabitFormDialog> createState() => _HabitFormDialogState();
+}
+
+class _HabitFormDialogState extends State<_HabitFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+
+  late int _selectedIcon;
+  late int _selectedColor;
+
+  bool _isSaving = false;
+
+  bool get _isEditing => widget.habit != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final habit = widget.habit;
+
+    _titleController = TextEditingController(text: habit?.title ?? '');
+    _descriptionController = TextEditingController(
+      text: habit?.description ?? '',
+    );
+    _selectedIcon = habit?.iconCode ?? Icons.flag_rounded.codePoint;
+    _selectedColor = habit?.colorValue ?? AppColors.secondary.toARGB32();
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    final provider = context.read<HabitProvider>();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    final newHabit = Habit(
+      id: widget.habit?.id,
+      title: _titleController.text.trim(),
+      description: _descriptionController.text.trim(),
+      iconCode: _selectedIcon,
+      colorValue: _selectedColor,
+      createdAt:
+          widget.habit?.createdAt ?? DateTime.now().toIso8601String(),
+      isActive: true,
+    );
+
+    try {
+      if (_isEditing) {
+        await provider.updateHabit(newHabit);
+      } else {
+        await provider.addHabit(newHabit);
+      }
+
+      if (!mounted) return;
+      navigator.pop();
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan habit: $error'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(_isEditing ? 'Edit Habit' : 'Add New Habit'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextFormField(
+                controller: _titleController,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Habit Name',
+                  hintText: 'Contoh: Reading Book',
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Nama habit wajib diisi';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _descriptionController,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Description',
+                  hintText: 'Deskripsi singkat habit',
+                ),
+                maxLines: 2,
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Choose Icon',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: widget.icons.map((icon) {
+                  return ChoiceChip(
+                    selected: _selectedIcon == icon.codePoint,
+                    label: Icon(icon, size: 20),
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedIcon = icon.codePoint;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Choose Color',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: widget.colors.map((color) {
+                  final colorValue = color.toARGB32();
+                  final selected = _selectedColor == colorValue;
+
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedColor = colorValue;
+                      });
+                    },
+                    child: CircleAvatar(
+                      radius: 17,
+                      backgroundColor: color,
+                      child: selected
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 18,
+                            )
+                          : null,
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _isSaving ? null : _save,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+          ),
+          child: _isSaving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Save'),
+        ),
+      ],
+    );
   }
 }

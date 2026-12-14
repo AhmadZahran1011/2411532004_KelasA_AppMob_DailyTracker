@@ -7,6 +7,7 @@ import 'pages/dashboard_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/habit_tracker_page.dart';
 import 'pages/schedule_page.dart';
+import 'pages/statistics_page.dart';
 import 'providers/task_provider.dart';
 import 'providers/habit_provider.dart';
 
@@ -81,11 +82,7 @@ class _MainNavigationPageState
       const TasksPage(),
       const HabitTrackerPage(),
       SchedulePage(onNavigate: _selectTab),
-      const FeaturePlaceholder(
-        title: 'Statistics',
-        description: 'Track your productivity progress.',
-        icon: Icons.bar_chart_rounded,
-      ),
+      const StatisticsPage(),
     ];
 
     return Scaffold(

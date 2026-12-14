@@ -1065,9 +1065,10 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       return;
     }
 
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger.showSnackBar(
       SnackBar(
         content: Text(
           isEditing
