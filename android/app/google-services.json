@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "700498447181",
+    "project_id": "daily-tracker-43d5c",
+    "storage_bucket": "daily-tracker-43d5c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:700498447181:android:8671b3990055f6c721c504",
+        "android_client_info": {
+          "package_name": "dev.appmob.ahmad.dailytracker_2004"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyhGO86uhYB4YCW1IGlvt8nHU32_qhvRU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

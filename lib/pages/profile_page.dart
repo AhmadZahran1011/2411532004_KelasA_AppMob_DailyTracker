@@ -1,10 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../providers/auth_provider.dart';
 import '../providers/habit_provider.dart';
 import '../providers/task_provider.dart';
+import '../services/auth_service.dart';
 import '../utils/app_theme.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -42,31 +43,50 @@ class _ProfilePageState extends State<ProfilePage> {
     await prefs.setBool(key, value);
   }
 
+  String _initials(String name, String email) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+
+    if (parts.isEmpty) {
+      return email.isNotEmpty ? email[0].toUpperCase() : 'U';
+    }
+    if (parts.length == 1) {
+      return parts.first[0].toUpperCase();
+    }
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+
   Future<void> _showEditNameDialog(
     BuildContext context,
     String currentName,
-  ) {
-    return showDialog<void>(
+  ) async {
+    final updated = await showDialog<bool>(
       context: context,
       builder: (_) => _EditNameDialog(initialName: currentName),
     );
+    if (updated == true && mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _sendPasswordReset(BuildContext context, String email) async {
     final messenger = ScaffoldMessenger.of(context);
 
     try {
-      await context.read<AuthProvider>().sendPasswordReset(email);
+      await AuthService().sendPasswordResetEmail(email);
       messenger.showSnackBar(
         SnackBar(
           content: Text('Instruksi reset password dikirim ke $email.'),
           backgroundColor: AppColors.primary,
         ),
       );
-    } on AuthException catch (e) {
+    } on FirebaseAuthException catch (error) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(AuthService().errorMessage(error)),
           backgroundColor: Colors.redAccent,
         ),
       );
@@ -105,7 +125,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (confirmed != true || !context.mounted) return;
 
     final navigator = Navigator.of(context);
-    await context.read<AuthProvider>().logout();
+    await AuthService().logout();
     navigator.popUntil((route) => route.isFirst);
   }
 
@@ -138,13 +158,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
     final taskProvider = context.watch<TaskProvider>();
     final habitProvider = context.watch<HabitProvider>();
 
-    final user = auth.user;
-    final displayName =
-        (user?.name.trim().isNotEmpty ?? false) ? user!.name : 'Pengguna';
+    final user = AuthService().currentUser;
+    final rawName = user?.displayName?.trim() ?? '';
+    final displayName = rawName.isNotEmpty ? rawName : 'Pengguna';
     final displayEmail = user?.email ?? 'Belum masuk';
 
     return Scaffold(
@@ -173,7 +192,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   radius: 32,
                   backgroundColor: AppColors.accent,
                   child: Text(
-                    user?.initials ?? 'U',
+                    _initials(rawName, user?.email ?? ''),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -213,7 +232,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   tooltip: 'Ubah Nama',
                   onPressed: user == null
                       ? null
-                      : () => _showEditNameDialog(context, user.name),
+                      : () => _showEditNameDialog(context, rawName),
                   icon: const Icon(
                     Icons.edit_outlined,
                     color: Colors.white,
@@ -363,7 +382,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: user == null
                       ? null
-                      : () => _showEditNameDialog(context, user.name),
+                      : () => _showEditNameDialog(context, rawName),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -379,9 +398,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: user == null
+                  onTap: user?.email == null
                       ? null
-                      : () => _sendPasswordReset(context, user.email),
+                      : () => _sendPasswordReset(context, user!.email!),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -415,16 +434,17 @@ class _ProfilePageState extends State<ProfilePage> {
           // LOGOUT BUTTON
           SizedBox(
             height: 50,
-            child: OutlinedButton.icon(
+            child: ElevatedButton.icon(
               onPressed: () => _confirmLogout(context),
-              icon: const Icon(Icons.logout_rounded),
+              icon: const Icon(Icons.logout),
               label: const Text(
-                'Keluar',
+                'Logout',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.redAccent,
-                side: const BorderSide(color: Colors.redAccent),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -516,26 +536,25 @@ class _EditNameDialogState extends State<_EditNameDialog> {
 
     setState(() => _isSaving = true);
 
-    final auth = context.read<AuthProvider>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
     try {
-      await auth.updateName(_nameController.text);
+      await AuthService().updateDisplayName(_nameController.text);
       if (!mounted) return;
-      navigator.pop();
+      navigator.pop(true);
       messenger.showSnackBar(
         const SnackBar(
           content: Text('Nama profil berhasil diperbarui.'),
           backgroundColor: AppColors.primary,
         ),
       );
-    } on AuthException catch (e) {
+    } on FirebaseAuthException catch (error) {
       if (!mounted) return;
       setState(() => _isSaving = false);
       messenger.showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(AuthService().errorMessage(error)),
           backgroundColor: Colors.redAccent,
         ),
       );

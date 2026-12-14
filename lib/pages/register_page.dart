@@ -1,7 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../providers/auth_provider.dart';
+import '../services/auth_service.dart';
 import '../utils/app_theme.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -21,6 +21,7 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _agreeTerms = false;
+  bool _isLoading = false;
 
   static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
@@ -37,10 +38,8 @@ class _RegisterPageState extends State<RegisterPage> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
-    final messenger = ScaffoldMessenger.of(context);
-
     if (!_agreeTerms) {
-      messenger.showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Setujui syarat & ketentuan terlebih dahulu.'),
         ),
@@ -48,32 +47,40 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
 
-    final auth = context.read<AuthProvider>();
-    final navigator = Navigator.of(context);
+    setState(() => _isLoading = true);
 
     try {
-      await auth.register(
-        name: _nameController.text,
+      await AuthService().register(
         email: _emailController.text,
         password: _passwordController.text,
+        displayName: _nameController.text,
       );
 
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Akun berhasil dibuat. Selamat datang!'),
-          backgroundColor: AppColors.primary,
-        ),
-      );
+      if (!mounted) return;
 
-      // Kembali ke root; AuthGate akan menampilkan halaman utama.
-      navigator.popUntil((route) => route.isFirst);
-    } on AuthException catch (e) {
-      messenger.showSnackBar(
+      Navigator.pop(context);
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(AuthService().errorMessage(error)),
           backgroundColor: Colors.redAccent,
         ),
       );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Terjadi kesalahan. Silakan coba lagi.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -120,7 +127,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = context.watch<AuthProvider>().isLoading;
+    final isLoading = _isLoading;
 
     return Scaffold(
       appBar: AppBar(

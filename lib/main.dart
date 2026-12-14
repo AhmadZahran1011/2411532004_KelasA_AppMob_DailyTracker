@@ -1,8 +1,11 @@
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'firebase_options.dart';
 import 'utils/app_theme.dart';
+import 'pages/auth_gate.dart';
 import 'pages/dashboard_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/habit_tracker_page.dart';
@@ -11,16 +14,16 @@ import 'pages/statistics_page.dart';
 import 'pages/login_page.dart';
 import 'pages/register_page.dart';
 import 'pages/profile_page.dart';
-import 'providers/auth_provider.dart';
 import 'providers/task_provider.dart';
 import 'providers/habit_provider.dart';
 
-Future<void> main() async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // TODO(firebase): aktifkan setelah menjalankan `flutterfire configure`:
-  // await Firebase.initializeApp(
-  //   options: DefaultFirebaseOptions.currentPlatform,
-  // );
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const DailyTrackerApp());
 }
 
@@ -31,9 +34,6 @@ class DailyTrackerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider()..init(),
-        ),
         ChangeNotifierProvider(
           create: (_) => TaskProvider()..loadTasks(),
         ),
@@ -54,35 +54,6 @@ class DailyTrackerApp extends StatelessWidget {
         },
       ),
     );
-  }
-}
-
-// ==========================================
-// AUTH GATE
-// ==========================================
-
-class AuthGate extends StatelessWidget {
-  const AuthGate({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-
-    if (auth.isInitializing) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: AppColors.primary,
-          ),
-        ),
-      );
-    }
-
-    if (auth.isLoggedIn) {
-      return const MainNavigationPage();
-    }
-
-    return const LoginPage();
   }
 }
 

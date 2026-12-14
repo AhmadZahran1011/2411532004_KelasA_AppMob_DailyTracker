@@ -1,7 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../providers/auth_provider.dart';
+import '../services/auth_service.dart';
 import '../utils/app_theme.dart';
 import 'register_page.dart';
 
@@ -18,6 +18,7 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
@@ -32,32 +33,43 @@ class _LoginPageState extends State<LoginPage> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
-    final auth = context.read<AuthProvider>();
-    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isLoading = true);
 
     try {
-      await auth.login(
+      await AuthService().login(
         email: _emailController.text,
         password: _passwordController.text,
       );
-      // Setelah login berhasil, AuthGate di main.dart otomatis
-      // menampilkan halaman utama.
-    } on AuthException catch (e) {
-      messenger.showSnackBar(
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(AuthService().errorMessage(error)),
           backgroundColor: Colors.redAccent,
         ),
       );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Terjadi kesalahan. Silakan coba lagi.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   Future<void> _forgotPassword() async {
     final email = _emailController.text.trim();
-    final messenger = ScaffoldMessenger.of(context);
 
     if (!_emailRegex.hasMatch(email)) {
-      messenger.showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Isi email yang valid terlebih dahulu.'),
         ),
@@ -65,21 +77,31 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
+    setState(() => _isLoading = true);
+
     try {
-      await context.read<AuthProvider>().sendPasswordReset(email);
-      messenger.showSnackBar(
+      await AuthService().sendPasswordResetEmail(email);
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Link reset password dikirim ke $email.'),
           backgroundColor: AppColors.primary,
         ),
       );
-    } on AuthException catch (e) {
-      messenger.showSnackBar(
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(AuthService().errorMessage(error)),
           backgroundColor: Colors.redAccent,
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -122,7 +144,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = context.watch<AuthProvider>().isLoading;
+    final isLoading = _isLoading;
 
     return Scaffold(
       body: SafeArea(
