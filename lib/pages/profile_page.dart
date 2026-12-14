@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../providers/habit_provider.dart';
+import '../providers/settings_provider.dart';
 import '../providers/task_provider.dart';
 import '../services/auth_service.dart';
 import '../utils/app_theme.dart';
@@ -16,33 +16,6 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  static const String _taskReminderKey = 'pref_task_reminder';
-  static const String _habitReminderKey = 'pref_habit_reminder';
-
-  bool _taskReminder = true;
-  bool _habitReminder = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPreferences();
-  }
-
-  Future<void> _loadPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-
-    setState(() {
-      _taskReminder = prefs.getBool(_taskReminderKey) ?? true;
-      _habitReminder = prefs.getBool(_habitReminderKey) ?? true;
-    });
-  }
-
-  Future<void> _updatePreference(String key, bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(key, value);
-  }
-
   String _initials(String name, String email) {
     final parts = name
         .trim()
@@ -160,6 +133,16 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final taskProvider = context.watch<TaskProvider>();
     final habitProvider = context.watch<HabitProvider>();
+    final settings = context.watch<SettingsProvider>();
+
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardColor = isDark ? AppColors.darkSurface : Colors.white;
+    final borderColor = isDark ? AppColors.darkDivider : AppColors.divider;
+    final titleColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final subtitleColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
 
     final user = AuthService().currentUser;
     final rawName = user?.displayName?.trim() ?? '';
@@ -271,24 +254,78 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 24),
 
           // SETTINGS SECTION
-          const Text(
+          Text(
             'Pengaturan',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: titleColor,
             ),
           ),
           const SizedBox(height: 10),
 
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               children: [
+                SwitchListTile(
+                  secondary: Icon(
+                    settings.isDarkMode
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
+                    color: AppColors.secondary,
+                  ),
+                  title: const Text(
+                    'Dark Mode',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    settings.isDarkMode
+                        ? 'Tema gelap aktif'
+                        : 'Tema terang aktif',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: subtitleColor,
+                    ),
+                  ),
+                  activeThumbColor: AppColors.primary,
+                  value: settings.isDarkMode,
+                  onChanged: settings.setDarkMode,
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(
+                    Icons.notifications_active_outlined,
+                    color: AppColors.secondary,
+                  ),
+                  title: const Text(
+                    'Notifikasi',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    settings.notificationsEnabled
+                        ? 'Semua pengingat aktif'
+                        : 'Notifikasi dimatikan',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: subtitleColor,
+                    ),
+                  ),
+                  activeThumbColor: AppColors.primary,
+                  value: settings.notificationsEnabled,
+                  onChanged: settings.setNotificationsEnabled,
+                ),
+                const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(
                     Icons.notifications_outlined,
@@ -301,19 +338,18 @@ class _ProfilePageState extends State<ProfilePage> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Ingatkan jadwal task sebelum tenggat',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: subtitleColor,
                     ),
                   ),
                   activeThumbColor: AppColors.primary,
-                  value: _taskReminder,
-                  onChanged: (value) {
-                    setState(() => _taskReminder = value);
-                    _updatePreference(_taskReminderKey, value);
-                  },
+                  value: settings.notificationsEnabled && settings.taskReminder,
+                  onChanged: settings.notificationsEnabled
+                      ? settings.setTaskReminder
+                      : null,
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
@@ -328,19 +364,19 @@ class _ProfilePageState extends State<ProfilePage> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Notifikasi rutin untuk kebiasaan harian',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: subtitleColor,
                     ),
                   ),
                   activeThumbColor: AppColors.primary,
-                  value: _habitReminder,
-                  onChanged: (value) {
-                    setState(() => _habitReminder = value);
-                    _updatePreference(_habitReminderKey, value);
-                  },
+                  value:
+                      settings.notificationsEnabled && settings.habitReminder,
+                  onChanged: settings.notificationsEnabled
+                      ? settings.setHabitReminder
+                      : null,
                 ),
               ],
             ),
@@ -349,21 +385,21 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 24),
 
           // ACCOUNT SECTION
-          const Text(
+          Text(
             'Akun & Aplikasi',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: titleColor,
             ),
           ),
           const SizedBox(height: 10),
 
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               children: [

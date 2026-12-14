@@ -13,6 +13,13 @@ class AppColors {
   static const Color lightGreen = Color(0xFFE8EDE8);
   static const Color lightYellow = Color(0xFFF8EEDB);
   static const Color divider = Color(0xFFE9EDE8);
+
+  // Dark palette
+  static const Color darkBackground = Color(0xFF121815);
+  static const Color darkSurface = Color(0xFF1B2420);
+  static const Color darkDivider = Color(0xFF2B3832);
+  static const Color darkTextPrimary = Color(0xFFE8EFEA);
+  static const Color darkTextSecondary = Color(0xFFA0AEA6);
 }
 
 class AppTheme {
@@ -46,6 +53,39 @@ class AppTheme {
       ),
 
       dividerColor: AppColors.divider,
+    );
+  }
+
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: AppColors.darkBackground,
+
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: AppColors.secondary,
+            brightness: Brightness.dark,
+          ).copyWith(
+            primary: AppColors.secondary,
+            secondary: AppColors.accent,
+            surface: AppColors.darkSurface,
+          ),
+
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.darkBackground,
+        foregroundColor: AppColors.darkTextPrimary,
+        elevation: 0,
+        centerTitle: false,
+      ),
+
+      cardTheme: const CardThemeData(
+        color: AppColors.darkSurface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+      ),
+
+      dividerColor: AppColors.darkDivider,
     );
   }
 }

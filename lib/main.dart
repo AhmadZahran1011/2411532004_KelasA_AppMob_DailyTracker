@@ -16,6 +16,7 @@ import 'pages/register_page.dart';
 import 'pages/profile_page.dart';
 import 'providers/task_provider.dart';
 import 'providers/habit_provider.dart';
+import 'providers/settings_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,22 +36,31 @@ class DailyTrackerApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
+          create: (_) => SettingsProvider()..loadSettings(),
+        ),
+        ChangeNotifierProvider(
           create: (_) => TaskProvider()..loadTasks(),
         ),
         ChangeNotifierProvider(
           create: (_) => HabitProvider()..loadHabits(),
         ),
       ],
-      child: MaterialApp(
-        title: 'Daily Tracker',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: const AuthGate(),
-        routes: {
-          '/login': (_) => const LoginPage(),
-          '/register': (_) => const RegisterPage(),
-          '/home': (_) => const MainNavigationPage(),
-          '/profile': (_) => const ProfilePage(),
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, child) {
+          return MaterialApp(
+            title: 'Daily Tracker',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: settings.themeMode,
+            home: const AuthGate(),
+            routes: {
+              '/login': (_) => const LoginPage(),
+              '/register': (_) => const RegisterPage(),
+              '/home': (_) => const MainNavigationPage(),
+              '/profile': (_) => const ProfilePage(),
+            },
+          );
         },
       ),
     );
@@ -138,8 +148,12 @@ class _MainNavigationPageState
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectTab,
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.lightGreen,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.darkSurface
+            : Colors.white,
+        indicatorColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.primary
+            : AppColors.lightGreen,
         elevation: 0,
         destinations: const [
           NavigationDestination(
