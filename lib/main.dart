@@ -6,6 +6,7 @@ import 'utils/app_theme.dart';
 import 'pages/dashboard_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/habit_tracker_page.dart';
+import 'pages/schedule_page.dart';
 import 'providers/task_provider.dart';
 import 'providers/habit_provider.dart';
 
@@ -29,6 +30,7 @@ class DailyTrackerApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
+        title: 'Daily Tracker',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         home: const MainNavigationPage(),
@@ -54,7 +56,7 @@ class _MainNavigationPageState
     extends State<MainNavigationPage> {
   int _selectedIndex = 0;
 
-  final List<String> _titles = [
+  static const List<String> _titles = [
     'Daily Tracker',
     'My Tasks',
     'Habit Tracker',
@@ -63,6 +65,10 @@ class _MainNavigationPageState
   ];
 
   void _selectTab(int index) {
+    if (index < 0 || index >= _titles.length || index == _selectedIndex) {
+      return;
+    }
+
     setState(() {
       _selectedIndex = index;
     });
@@ -74,14 +80,10 @@ class _MainNavigationPageState
       DashboardPage(onNavigate: _selectTab),
       const TasksPage(),
       const HabitTrackerPage(),
-      const FeaturePlaceholder(
-        title: 'My Schedule',
-        description: 'Organize your daily schedule.',
-        icon: Icons.calendar_month_rounded,
-      ),
+      SchedulePage(onNavigate: _selectTab),
       const FeaturePlaceholder(
         title: 'Statistics',
-        description: 'Track your daily achievements.',
+        description: 'Track your productivity progress.',
         icon: Icons.bar_chart_rounded,
       ),
     ];

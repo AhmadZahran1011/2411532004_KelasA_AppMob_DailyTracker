@@ -8,13 +8,42 @@ import '../utils/app_theme.dart';
 class HabitTrackerPage extends StatelessWidget {
   const HabitTrackerPage({super.key});
 
+  static const List<IconData> _habitIcons = [
+    Icons.flag_rounded,
+    Icons.menu_book_rounded,
+    Icons.fitness_center_rounded,
+    Icons.water_drop_rounded,
+    Icons.edit_note_rounded,
+    Icons.self_improvement_rounded,
+  ];
+
+  static const List<Color> _habitColors = [
+    AppColors.secondary,
+    Colors.blue,
+    Colors.orange,
+    Colors.purple,
+    Colors.pink,
+    Colors.teal,
+  ];
+
+  static IconData _resolveIcon(int codePoint) {
+    for (final icon in _habitIcons) {
+      if (icon.codePoint == codePoint) {
+        return icon;
+      }
+    }
+    return Icons.flag_rounded;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<HabitProvider>(
       builder: (context, provider, child) {
-        if (provider.isLoading) {
+        if (provider.isLoading && provider.habits.isEmpty) {
           return const Center(
-            child: CircularProgressIndicator(),
+            child: CircularProgressIndicator(
+              color: AppColors.primary,
+            ),
           );
         }
 
@@ -136,13 +165,13 @@ class HabitTrackerPage extends StatelessWidget {
 
   Widget _buildWeeklyOverview(HabitProvider provider) {
     const dayNames = [
-      'M',
-      'S',
-      'S',
-      'R',
-      'K',
-      'J',
-      'S',
+      'Sen',
+      'Sel',
+      'Rab',
+      'Kam',
+      'Jum',
+      'Sab',
+      'Min',
     ];
 
     return Column(
@@ -309,10 +338,7 @@ class HabitTrackerPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
-              IconData(
-                habit.iconCode,
-                fontFamily: 'MaterialIcons',
-              ),
+              _resolveIcon(habit.iconCode),
               color: habitColor,
               size: 25,
             ),
@@ -389,6 +415,7 @@ class HabitTrackerPage extends StatelessWidget {
     BuildContext context, {
     Habit? habit,
   }) async {
+    final provider = context.read<HabitProvider>();
     final formKey = GlobalKey<FormState>();
     final titleController = TextEditingController(
       text: habit?.title ?? '',
@@ -401,29 +428,11 @@ class HabitTrackerPage extends StatelessWidget {
     int selectedColor =
         habit?.colorValue ?? AppColors.secondary.toARGB32();
 
-    const icons = [
-      Icons.flag_rounded,
-      Icons.menu_book_rounded,
-      Icons.fitness_center_rounded,
-      Icons.water_drop_rounded,
-      Icons.edit_note_rounded,
-      Icons.self_improvement_rounded,
-    ];
-
-    const colors = [
-      AppColors.secondary,
-      Colors.blue,
-      Colors.orange,
-      Colors.purple,
-      Colors.pink,
-      Colors.teal,
-    ];
-
     await showDialog(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
-          builder: (context, setDialogState) {
+          builder: (statefulContext, setDialogState) {
             return AlertDialog(
               title: Text(habit == null ? 'Add New Habit' : 'Edit Habit'),
               content: SingleChildScrollView(
@@ -463,7 +472,8 @@ class HabitTrackerPage extends StatelessWidget {
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
-                        children: icons.map((icon) {
+                        runSpacing: 8,
+                        children: _habitIcons.map((icon) {
                           final selected =
                               selectedIcon == icon.codePoint;
 
@@ -486,7 +496,8 @@ class HabitTrackerPage extends StatelessWidget {
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 10,
-                        children: colors.map((color) {
+                        runSpacing: 10,
+                        children: _habitColors.map((color) {
                           final colorValue = color.toARGB32();
                           final selected = selectedColor == colorValue;
 
@@ -522,9 +533,6 @@ class HabitTrackerPage extends StatelessWidget {
                 FilledButton(
                   onPressed: () async {
                     if (!formKey.currentState!.validate()) return;
-
-                    final provider = context
-                        .read<HabitProvider>();
 
                     final now = DateTime.now();
 

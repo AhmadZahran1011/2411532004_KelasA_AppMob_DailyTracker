@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/task_model.dart';
+import '../providers/habit_provider.dart';
 import '../providers/task_provider.dart';
 import '../utils/app_theme.dart';
 import '../widgets/dashboard_widgets.dart';
+import '../widgets/weather_card.dart';
 
 class DashboardPage extends StatelessWidget {
   final ValueChanged<int> onNavigate;
@@ -14,6 +16,24 @@ class DashboardPage extends StatelessWidget {
     super.key,
     required this.onNavigate,
   });
+
+  static const List<IconData> _habitIcons = [
+    Icons.flag_rounded,
+    Icons.menu_book_rounded,
+    Icons.fitness_center_rounded,
+    Icons.water_drop_rounded,
+    Icons.edit_note_rounded,
+    Icons.self_improvement_rounded,
+  ];
+
+  static IconData _resolveHabitIcon(int codePoint) {
+    for (final icon in _habitIcons) {
+      if (icon.codePoint == codePoint) {
+        return icon;
+      }
+    }
+    return Icons.flag_rounded;
+  }
 
   String get todayDate {
     final now = DateTime.now();
@@ -49,8 +69,8 @@ class DashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<TaskProvider>(
-      builder: (context, provider, child) {
+    return Consumer2<TaskProvider, HabitProvider>(
+      builder: (context, provider, habitProvider, child) {
         final todayTasks = provider.todayTaskList;
 
         final completedToday = provider.completedTodayTasks;
@@ -63,11 +83,22 @@ class DashboardPage extends StatelessWidget {
             .where((task) => !task.isOverdue)
             .toList();
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        final previewHabits = habitProvider.habits.take(2).toList();
+
+        return RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: () async {
+            await Future.wait([
+              provider.loadTasks(),
+              habitProvider.loadHabits(),
+            ]);
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               // GREETING
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -119,7 +150,11 @@ class DashboardPage extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
+
+              const WeatherCard(),
+
+              const SizedBox(height: 20),
 
               // DAILY PROGRESS
               ProgressCard(
@@ -140,7 +175,7 @@ class DashboardPage extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1.25,
+                childAspectRatio: 1.15,
                 children: [
                   QuickStatCard(
                     title: 'Total Tasks',
@@ -206,9 +241,7 @@ class DashboardPage extends StatelessWidget {
                     time: task.time,
                     isCompleted: task.isCompleted,
                     onChanged: (value) {
-                      if (task.id != null &&
-                          value != null &&
-                          value != task.isCompleted) {
+                      if (task.id != null && value != task.isCompleted) {
                         provider.toggleTask(task.id!);
                       }
                     },
@@ -226,25 +259,31 @@ class DashboardPage extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              Row(
-                children: const [
-                  HabitPreviewCard(
-                    title: 'Reading',
-                    subtitle: '5 day streak',
-                    icon: Icons.menu_book_rounded,
-                    backgroundColor: AppColors.lightGreen,
-                    iconColor: AppColors.primary,
-                  ),
-                  SizedBox(width: 12),
-                  HabitPreviewCard(
-                    title: 'Drink Water',
-                    subtitle: '3 / 8 glasses',
-                    icon: Icons.water_drop_outlined,
-                    backgroundColor: AppColors.lightYellow,
-                    iconColor: AppColors.accent,
-                  ),
-                ],
-              ),
+              if (previewHabits.isEmpty)
+                _DashboardEmptyState(
+                  message: 'No habits created yet.',
+                  actionLabel: 'Create a habit',
+                  onTap: () => onNavigate(2),
+                )
+              else
+                Row(
+                  children: [
+                    for (int i = 0; i < previewHabits.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 12),
+                      HabitPreviewCard(
+                        title: previewHabits[i].title,
+                        subtitle: habitProvider.isCompletedToday(
+                                previewHabits[i])
+                            ? 'Completed today'
+                            : 'Not completed yet',
+                        icon: _resolveHabitIcon(previewHabits[i].iconCode),
+                        backgroundColor: Color(previewHabits[i].colorValue)
+                            .withValues(alpha: 0.14),
+                        iconColor: Color(previewHabits[i].colorValue),
+                      ),
+                    ],
+                  ],
+                ),
 
               const SizedBox(height: 25),
 
@@ -272,6 +311,7 @@ class DashboardPage extends StatelessWidget {
                 ),
             ],
           ),
+        ),
         );
       },
     );
