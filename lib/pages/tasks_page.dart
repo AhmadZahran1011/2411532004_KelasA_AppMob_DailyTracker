@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/task_model.dart';
 import '../providers/task_provider.dart';
 import '../utils/app_theme.dart';
+import 'task_detail_page.dart';
 
 class TasksPage extends StatelessWidget {
   const TasksPage({super.key});
@@ -237,6 +238,13 @@ class TasksPage extends StatelessWidget {
                       ...tasks.map(
                         (task) => _TaskCard(
                           task: task,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => TaskDetailPage(task: task),
+                              ),
+                            );
+                          },
                           onToggle: () {
                             if (task.id != null) {
                               provider.toggleTask(task.id!);
@@ -538,12 +546,14 @@ class _FilterButton extends StatelessWidget {
 
 class _TaskCard extends StatelessWidget {
   final Task task;
+  final VoidCallback onTap;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _TaskCard({
     required this.task,
+    required this.onTap,
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
@@ -582,7 +592,7 @@ class _TaskCard extends StatelessWidget {
           ),
           Expanded(
             child: InkWell(
-              onTap: onEdit,
+              onTap: onTap,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

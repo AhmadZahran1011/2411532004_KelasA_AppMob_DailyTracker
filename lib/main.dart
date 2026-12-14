@@ -8,11 +8,19 @@ import 'pages/tasks_page.dart';
 import 'pages/habit_tracker_page.dart';
 import 'pages/schedule_page.dart';
 import 'pages/statistics_page.dart';
+import 'pages/login_page.dart';
+import 'pages/register_page.dart';
+import 'pages/profile_page.dart';
+import 'providers/auth_provider.dart';
 import 'providers/task_provider.dart';
 import 'providers/habit_provider.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // TODO(firebase): aktifkan setelah menjalankan `flutterfire configure`:
+  // await Firebase.initializeApp(
+  //   options: DefaultFirebaseOptions.currentPlatform,
+  // );
   runApp(const DailyTrackerApp());
 }
 
@@ -24,6 +32,9 @@ class DailyTrackerApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
+          create: (_) => AuthProvider()..init(),
+        ),
+        ChangeNotifierProvider(
           create: (_) => TaskProvider()..loadTasks(),
         ),
         ChangeNotifierProvider(
@@ -34,9 +45,44 @@ class DailyTrackerApp extends StatelessWidget {
         title: 'Daily Tracker',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const MainNavigationPage(),
+        home: const AuthGate(),
+        routes: {
+          '/login': (_) => const LoginPage(),
+          '/register': (_) => const RegisterPage(),
+          '/home': (_) => const MainNavigationPage(),
+          '/profile': (_) => const ProfilePage(),
+        },
       ),
     );
+  }
+}
+
+// ==========================================
+// AUTH GATE
+// ==========================================
+
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
+    if (auth.isInitializing) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(
+            color: AppColors.primary,
+          ),
+        ),
+      );
+    }
+
+    if (auth.isLoggedIn) {
+      return const MainNavigationPage();
+    }
+
+    return const LoginPage();
   }
 }
 
@@ -98,12 +144,11 @@ class _MainNavigationPageState
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: IconButton(
+              tooltip: 'Profil & Pengaturan',
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Profile akan dikembangkan pada tahap berikutnya.',
-                    ),
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const ProfilePage(),
                   ),
                 );
               },

@@ -8,6 +8,8 @@ import '../providers/task_provider.dart';
 import '../utils/app_theme.dart';
 import '../widgets/dashboard_widgets.dart';
 import '../widgets/weather_card.dart';
+import 'profile_page.dart';
+import 'task_detail_page.dart';
 
 class DashboardPage extends StatelessWidget {
   final ValueChanged<int> onNavigate;
@@ -134,19 +136,28 @@ class DashboardPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Container(
-                    height: 48,
-                    width: 48,
-                    decoration: const BoxDecoration(
-                      color: AppColors.lightGreen,
-                      shape: BoxShape.circle,
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const ProfilePage(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 48,
+                        width: 48,
+                        decoration: const BoxDecoration(
+                          color: AppColors.lightGreen,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.person_outline_rounded,
+                          color: AppColors.primary,
+                          size: 27,
+                        ),
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.person_outline_rounded,
-                      color: AppColors.primary,
-                      size: 27,
-                    ),
-                  ),
                 ],
               ),
 
@@ -301,14 +312,23 @@ class DashboardPage extends StatelessWidget {
                   message: 'No upcoming tasks for today.',
                 )
               else
-                ...upcomingToday.take(3).map(
-                  (task) => _ScheduleTile(
-                    task: task,
-                    color: task.isOverdue
-                        ? Colors.redAccent
-                        : AppColors.secondary,
+                  ...upcomingToday.take(3).map(
+                    (task) => GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => TaskDetailPage(task: task),
+                          ),
+                        );
+                      },
+                      child: _ScheduleTile(
+                        task: task,
+                        color: task.isOverdue
+                            ? Colors.redAccent
+                            : AppColors.secondary,
+                      ),
+                    ),
                   ),
-                ),
             ],
           ),
         ),
