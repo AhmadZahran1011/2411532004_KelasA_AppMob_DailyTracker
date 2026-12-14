@@ -7,6 +7,7 @@ import 'pages/dashboard_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/habit_tracker_page.dart';
 import 'providers/task_provider.dart';
+import 'providers/habit_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,8 +19,15 @@ class DailyTrackerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => TaskProvider()..loadTasks(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => TaskProvider()..loadTasks(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => HabitProvider()..loadHabits(),
+        ),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
@@ -28,6 +36,7 @@ class DailyTrackerApp extends StatelessWidget {
     );
   }
 }
+
 
 // ==========================================
 // MAIN NAVIGATION
