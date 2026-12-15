@@ -7,8 +7,7 @@ import '../models/habit_model.dart';
 class DatabaseService {
   DatabaseService._privateConstructor();
 
-  static final DatabaseService instance =
-      DatabaseService._privateConstructor();
+  static final DatabaseService instance = DatabaseService._privateConstructor();
 
   static Database? _database;
 
@@ -102,10 +101,7 @@ class DatabaseService {
   Future<List<Task>> getAllTasks() async {
     final db = await database;
 
-    final result = await db.query(
-      'tasks',
-      orderBy: 'date ASC, time ASC',
-    );
+    final result = await db.query('tasks', orderBy: 'date ASC, time ASC');
 
     return result.map((map) => Task.fromMap(map)).toList();
   }
@@ -115,22 +111,13 @@ class DatabaseService {
     final map = task.toMap();
     map.remove('id');
 
-    return await db.update(
-      'tasks',
-      map,
-      where: 'id = ?',
-      whereArgs: [task.id],
-    );
+    return await db.update('tasks', map, where: 'id = ?', whereArgs: [task.id]);
   }
 
   Future<int> deleteTask(int id) async {
     final db = await database;
 
-    return await db.delete(
-      'tasks',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
   // =========================
@@ -174,11 +161,7 @@ class DatabaseService {
   Future<int> deleteHabit(int id) async {
     final db = await database;
 
-    return await db.delete(
-      'habits',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('habits', where: 'id = ?', whereArgs: [id]);
   }
 
   // =========================
@@ -193,10 +176,7 @@ class DatabaseService {
     return '$year-$month-$day';
   }
 
-  Future<bool> isHabitCompleted(
-    int habitId,
-    DateTime date,
-  ) async {
+  Future<bool> isHabitCompleted(int habitId, DateTime date) async {
     final db = await database;
 
     final result = await db.query(
@@ -209,10 +189,7 @@ class DatabaseService {
     return result.isNotEmpty;
   }
 
-  Future<void> toggleHabitCompletion(
-    int habitId,
-    DateTime date,
-  ) async {
+  Future<void> toggleHabitCompletion(int habitId, DateTime date) async {
     final db = await database;
     final dateKey = _dateKey(date);
 
@@ -230,14 +207,10 @@ class DatabaseService {
         whereArgs: [habitId, dateKey],
       );
     } else {
-      await db.insert(
-        'habit_logs',
-        {
-          'habit_id': habitId,
-          'completion_date': dateKey,
-        },
-        conflictAlgorithm: ConflictAlgorithm.ignore,
-      );
+      await db.insert('habit_logs', {
+        'habit_id': habitId,
+        'completion_date': dateKey,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
   }
 
@@ -256,16 +229,10 @@ class DatabaseService {
         AND completion_date >= ?
         AND completion_date <= ?
       ''',
-      whereArgs: [
-        habitId,
-        _dateKey(startDate),
-        _dateKey(endDate),
-      ],
+      whereArgs: [habitId, _dateKey(startDate), _dateKey(endDate)],
     );
 
-    return result
-        .map((row) => row['completion_date'] as String)
-        .toSet();
+    return result.map((row) => row['completion_date'] as String).toSet();
   }
 
   Future<void> closeDatabase() async {

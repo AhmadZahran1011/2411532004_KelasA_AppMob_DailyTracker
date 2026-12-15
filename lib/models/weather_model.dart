@@ -1,4 +1,3 @@
-
 class WeatherModel {
   final double temperature;
   final double apparentTemperature;
@@ -17,8 +16,7 @@ class WeatherModel {
   factory WeatherModel.fromJson(Map<String, dynamic> json) {
     return WeatherModel(
       temperature: (json['temperature_2m'] as num).toDouble(),
-      apparentTemperature:
-          (json['apparent_temperature'] as num).toDouble(),
+      apparentTemperature: (json['apparent_temperature'] as num).toDouble(),
       humidity: (json['relative_humidity_2m'] as num).toInt(),
       weatherCode: (json['weather_code'] as num).toInt(),
       time: json['time'] as String,

@@ -85,9 +85,7 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
               child: const Text('Keluar'),
             ),
           ],
@@ -107,18 +105,11 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       applicationName: 'Daily Tracker',
       applicationVersion: '1.0.0',
-      applicationIcon: Container(
+      applicationIcon: Image.asset(
+        'assets/images/logo.png',
         width: 48,
         height: 48,
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: const Icon(
-          Icons.task_alt_rounded,
-          color: Colors.white,
-          size: 28,
-        ),
+        fit: BoxFit.contain,
       ),
       children: const [
         Text(
@@ -139,10 +130,12 @@ class _ProfilePageState extends State<ProfilePage> {
     final isDark = theme.brightness == Brightness.dark;
     final cardColor = isDark ? AppColors.darkSurface : Colors.white;
     final borderColor = isDark ? AppColors.darkDivider : AppColors.divider;
-    final titleColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final subtitleColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+    final titleColor = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.textPrimary;
+    final subtitleColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
 
     final user = AuthService().currentUser;
     final rawName = user?.displayName?.trim() ?? '';
@@ -153,10 +146,7 @@ class _ProfilePageState extends State<ProfilePage> {
       appBar: AppBar(
         title: const Text(
           'Profil & Pengaturan',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 19,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
       ),
       body: ListView(
@@ -216,10 +206,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: user == null
                       ? null
                       : () => _showEditNameDialog(context, rawName),
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    color: Colors.white,
-                  ),
+                  icon: const Icon(Icons.edit_outlined, color: Colors.white),
                 ),
               ],
             ),
@@ -281,19 +268,13 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   title: const Text(
                     'Dark Mode',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     settings.isDarkMode
                         ? 'Tema gelap aktif'
                         : 'Tema terang aktif',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: subtitleColor,
-                    ),
+                    style: TextStyle(fontSize: 12, color: subtitleColor),
                   ),
                   activeThumbColor: AppColors.primary,
                   value: settings.isDarkMode,
@@ -307,19 +288,13 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   title: const Text(
                     'Notifikasi',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     settings.notificationsEnabled
                         ? 'Semua pengingat aktif'
                         : 'Notifikasi dimatikan',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: subtitleColor,
-                    ),
+                    style: TextStyle(fontSize: 12, color: subtitleColor),
                   ),
                   activeThumbColor: AppColors.primary,
                   value: settings.notificationsEnabled,
@@ -333,17 +308,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   title: const Text(
                     'Pengingat Task Harian',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     'Ingatkan jadwal task sebelum tenggat',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: subtitleColor,
-                    ),
+                    style: TextStyle(fontSize: 12, color: subtitleColor),
                   ),
                   activeThumbColor: AppColors.primary,
                   value: settings.notificationsEnabled && settings.taskReminder,
@@ -359,17 +328,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   title: const Text(
                     'Pengingat Habit',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     'Notifikasi rutin untuk kebiasaan harian',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: subtitleColor,
-                    ),
+                    style: TextStyle(fontSize: 12, color: subtitleColor),
                   ),
                   activeThumbColor: AppColors.primary,
                   value:
@@ -410,10 +373,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   title: const Text(
                     'Ubah Nama Profil',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: user == null
@@ -428,10 +388,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   title: const Text(
                     'Reset Password',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: user?.email == null
@@ -446,10 +403,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   title: const Text(
                     'Tentang Aplikasi',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: const Text(
                     'Daily Tracker v1.0.0',
@@ -529,10 +483,7 @@ class _ProfileStatCard extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 10,
-                color: AppColors.secondary,
-              ),
+              style: const TextStyle(fontSize: 10, color: AppColors.secondary),
             ),
           ],
         ),
@@ -600,9 +551,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       title: const Text('Ubah Nama Profil'),
       content: Form(
         key: _formKey,

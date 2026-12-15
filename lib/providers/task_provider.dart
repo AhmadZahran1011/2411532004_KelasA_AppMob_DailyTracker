@@ -1,21 +1,11 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/task_model.dart';
 import '../services/database_service.dart';
 
-enum TaskFilter {
-  all,
-  pending,
-  completed,
-}
+enum TaskFilter { all, pending, completed }
 
-enum TaskSort {
-  nearest,
-  latest,
-  nameAscending,
-  nameDescending,
-}
+enum TaskSort { nearest, latest, nameAscending, nameDescending }
 
 class TaskProvider extends ChangeNotifier {
   final DatabaseService _database = DatabaseService.instance;
@@ -48,25 +38,18 @@ class TaskProvider extends ChangeNotifier {
 
   int get totalTasks => _tasks.length;
 
-  int get completedTasks =>
-      _tasks.where((task) => task.isCompleted).length;
+  int get completedTasks => _tasks.where((task) => task.isCompleted).length;
 
-  int get pendingTasks =>
-      _tasks.where((task) => !task.isCompleted).length;
+  int get pendingTasks => _tasks.where((task) => !task.isCompleted).length;
 
-  int get overdueTasks =>
-      _tasks.where((task) => task.isOverdue).length;
+  int get overdueTasks => _tasks.where((task) => task.isOverdue).length;
 
-  int get todayTasks =>
-      _tasks.where((task) => task.isToday).length;
+  int get todayTasks => _tasks.where((task) => task.isToday).length;
 
-  int get upcomingTasks =>
-      _tasks.where((task) => task.isUpcoming).length;
+  int get upcomingTasks => _tasks.where((task) => task.isUpcoming).length;
 
   int get completedTodayTasks =>
-      _tasks.where(
-        (task) => task.isToday && task.isCompleted,
-      ).length;
+      _tasks.where((task) => task.isToday && task.isCompleted).length;
 
   double get progress {
     if (_tasks.isEmpty) return 0;
@@ -78,8 +61,7 @@ class TaskProvider extends ChangeNotifier {
     return completedTodayTasks / todayTasks;
   }
 
-  List<Task> get todayTaskList =>
-      _tasks.where((task) => task.isToday).toList();
+  List<Task> get todayTaskList => _tasks.where((task) => task.isToday).toList();
 
   List<Task> get upcomingTaskList =>
       _tasks.where((task) => task.isUpcoming).toList();
@@ -97,15 +79,11 @@ class TaskProvider extends ChangeNotifier {
     // Filter berdasarkan status tugas.
     switch (_filter) {
       case TaskFilter.pending:
-        result = result
-            .where((task) => !task.isCompleted)
-            .toList();
+        result = result.where((task) => !task.isCompleted).toList();
         break;
 
       case TaskFilter.completed:
-        result = result
-            .where((task) => task.isCompleted)
-            .toList();
+        result = result.where((task) => task.isCompleted).toList();
         break;
 
       case TaskFilter.all:
@@ -120,8 +98,7 @@ class TaskProvider extends ChangeNotifier {
         final title = task.title.toLowerCase();
         final description = task.description.toLowerCase();
 
-        return title.contains(query) ||
-            description.contains(query);
+        return title.contains(query) || description.contains(query);
       }).toList();
     }
 
@@ -129,33 +106,25 @@ class TaskProvider extends ChangeNotifier {
     switch (_sort) {
       case TaskSort.nearest:
         result.sort((a, b) {
-          return a.scheduledDateTime.compareTo(
-            b.scheduledDateTime,
-          );
+          return a.scheduledDateTime.compareTo(b.scheduledDateTime);
         });
         break;
 
       case TaskSort.latest:
         result.sort((a, b) {
-          return b.scheduledDateTime.compareTo(
-            a.scheduledDateTime,
-          );
+          return b.scheduledDateTime.compareTo(a.scheduledDateTime);
         });
         break;
 
       case TaskSort.nameAscending:
         result.sort((a, b) {
-          return a.title.toLowerCase().compareTo(
-            b.title.toLowerCase(),
-          );
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
         });
         break;
 
       case TaskSort.nameDescending:
         result.sort((a, b) {
-          return b.title.toLowerCase().compareTo(
-            a.title.toLowerCase(),
-          );
+          return b.title.toLowerCase().compareTo(a.title.toLowerCase());
         });
         break;
     }
@@ -236,9 +205,7 @@ class TaskProvider extends ChangeNotifier {
     try {
       await _database.updateTask(task);
 
-      final index = _tasks.indexWhere(
-        (item) => item.id == task.id,
-      );
+      final index = _tasks.indexWhere((item) => item.id == task.id);
 
       if (index != -1) {
         _tasks[index] = task;
@@ -256,9 +223,7 @@ class TaskProvider extends ChangeNotifier {
   // =========================
 
   Future<void> toggleTask(int id) async {
-    final index = _tasks.indexWhere(
-      (task) => task.id == id,
-    );
+    final index = _tasks.indexWhere((task) => task.id == id);
 
     if (index == -1) return;
 
@@ -316,9 +281,7 @@ class TaskProvider extends ChangeNotifier {
 
   void _sortTasks() {
     _tasks.sort((a, b) {
-      return a.scheduledDateTime.compareTo(
-        b.scheduledDateTime,
-      );
+      return a.scheduledDateTime.compareTo(b.scheduledDateTime);
     });
   }
 }

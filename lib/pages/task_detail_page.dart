@@ -8,10 +8,7 @@ import '../utils/app_theme.dart';
 class TaskDetailPage extends StatelessWidget {
   final Task task;
 
-  const TaskDetailPage({
-    super.key,
-    required this.task,
-  });
+  const TaskDetailPage({super.key, required this.task});
 
   String _formatDate(DateTime date) {
     const days = [
@@ -50,10 +47,7 @@ class TaskDetailPage extends StatelessWidget {
     return task;
   }
 
-  Future<void> _confirmDelete(
-    BuildContext context,
-    Task currentTask,
-  ) async {
+  Future<void> _confirmDelete(BuildContext context, Task currentTask) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -72,9 +66,7 @@ class TaskDetailPage extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
               child: const Text('Hapus'),
             ),
           ],
@@ -112,10 +104,7 @@ class TaskDetailPage extends StatelessWidget {
     );
   }
 
-  Future<void> _showEditDialog(
-    BuildContext context,
-    Task currentTask,
-  ) {
+  Future<void> _showEditDialog(BuildContext context, Task currentTask) {
     return showDialog<void>(
       context: context,
       builder: (_) => _EditTaskDialog(task: currentTask),
@@ -153,10 +142,7 @@ class TaskDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text(
           'Detail Task',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 19,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
         actions: [
           IconButton(
@@ -287,8 +273,8 @@ class TaskDetailPage extends StatelessWidget {
                   value: currentTask.isToday
                       ? 'Hari ini'
                       : currentTask.isUpcoming
-                          ? 'Mendatang'
-                          : 'Sebelumnya',
+                      ? 'Mendatang'
+                      : 'Sebelumnya',
                 ),
               ],
             ),
@@ -579,15 +565,10 @@ class _EditTaskDialogState extends State<_EditTaskDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Text(
         'Edit Task',
-        style: TextStyle(
-          color: AppColors.primary,
-          fontWeight: FontWeight.bold,
-        ),
+        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
       ),
       content: SingleChildScrollView(
         child: Form(

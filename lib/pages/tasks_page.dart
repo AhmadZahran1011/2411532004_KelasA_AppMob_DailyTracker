@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -16,9 +15,7 @@ class TasksPage extends StatelessWidget {
       builder: (context, provider, child) {
         if (provider.isLoading && provider.tasks.isEmpty) {
           return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primary,
-            ),
+            child: CircularProgressIndicator(color: AppColors.primary),
           );
         }
 
@@ -38,12 +35,7 @@ class TasksPage extends StatelessWidget {
                 color: AppColors.primary,
                 onRefresh: provider.loadTasks,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    18,
-                    20,
-                    12,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
                   children: [
                     // HEADER
                     const Text(
@@ -153,50 +145,50 @@ class TasksPage extends StatelessWidget {
 
                     const SizedBox(height: 12),
                     Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Sort by',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Sort by',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                      DropdownButton<TaskSort>(
-                        value: provider.sort,
-                        underline: const SizedBox(),
-                        icon: const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.primary,
+                        DropdownButton<TaskSort>(
+                          value: provider.sort,
+                          underline: const SizedBox(),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: AppColors.primary,
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: TaskSort.nearest,
+                              child: Text('Nearest'),
+                            ),
+                            DropdownMenuItem(
+                              value: TaskSort.latest,
+                              child: Text('Latest'),
+                            ),
+                            DropdownMenuItem(
+                              value: TaskSort.nameAscending,
+                              child: Text('Name A-Z'),
+                            ),
+                            DropdownMenuItem(
+                              value: TaskSort.nameDescending,
+                              child: Text('Name Z-A'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              provider.setSort(value);
+                            }
+                          },
                         ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: TaskSort.nearest,
-                            child: Text('Nearest'),
-                          ),
-                          DropdownMenuItem(
-                            value: TaskSort.latest,
-                            child: Text('Latest'),
-                          ),
-                          DropdownMenuItem(
-                            value: TaskSort.nameAscending,
-                            child: Text('Name A-Z'),
-                          ),
-                          DropdownMenuItem(
-                            value: TaskSort.nameDescending,
-                            child: Text('Name Z-A'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            provider.setSort(value);
-                          }
-                        },
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
 
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -235,31 +227,35 @@ class TasksPage extends StatelessWidget {
                     if (tasks.isEmpty)
                       const _EmptyTasks()
                     else
-                      ...tasks.map(
-                        (task) => _TaskCard(
-                          task: task,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => TaskDetailPage(task: task),
-                              ),
-                            );
-                          },
-                          onToggle: () {
-                            if (task.id != null) {
-                              provider.toggleTask(task.id!);
-                            }
-                          },
-                          onEdit: () {
-                            _showTaskForm(
-                              context,
-                              task: task,
-                            );
-                          },
-                          onDelete: () {
-                            _confirmDelete(context, task);
-                          },
-                        ),
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: tasks.length,
+                        itemBuilder: (context, index) {
+                          final task = tasks[index];
+
+                          return _TaskCard(
+                            task: task,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => TaskDetailPage(task: task),
+                                ),
+                              );
+                            },
+                            onToggle: () {
+                              if (task.id != null) {
+                                provider.toggleTask(task.id!);
+                              }
+                            },
+                            onEdit: () {
+                              _showTaskForm(context, task: task);
+                            },
+                            onDelete: () {
+                              _confirmDelete(context, task);
+                            },
+                          );
+                        },
                       ),
                   ],
                 ),
@@ -268,12 +264,7 @@ class TasksPage extends StatelessWidget {
 
             // ADD TASK BUTTON
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20,
-                8,
-                20,
-                16,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
@@ -284,9 +275,7 @@ class TasksPage extends StatelessWidget {
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -300,10 +289,7 @@ class TasksPage extends StatelessWidget {
     );
   }
 
-  void _showTaskForm(
-    BuildContext context, {
-    Task? task,
-  }) {
+  void _showTaskForm(BuildContext context, {Task? task}) {
     showDialog(
       context: context,
       builder: (_) => _TaskFormDialog(task: task),
@@ -319,9 +305,7 @@ class TasksPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
           ),
           title: const Text('Delete Task?'),
-          content: Text(
-            'Are you sure you want to delete "${task.title}"?',
-          ),
+          content: Text('Are you sure you want to delete "${task.title}"?'),
           actions: [
             TextButton(
               onPressed: () {
@@ -332,19 +316,14 @@ class TasksPage extends StatelessWidget {
             TextButton(
               onPressed: () async {
                 if (task.id != null) {
-                  await context
-                      .read<TaskProvider>()
-                      .deleteTask(task.id!);
+                  await context.read<TaskProvider>().deleteTask(task.id!);
                 }
 
                 if (dialogContext.mounted) {
                   Navigator.pop(dialogContext);
                 }
               },
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
             ),
           ],
         );
@@ -372,21 +351,14 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: 14,
-          horizontal: 5,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 5),
         decoration: BoxDecoration(
           color: AppColors.lightGreen,
           borderRadius: BorderRadius.circular(15),
         ),
         child: Column(
           children: [
-            Icon(
-              icon,
-              color: AppColors.secondary,
-              size: 20,
-            ),
+            Icon(icon, color: AppColors.secondary, size: 20),
             const SizedBox(height: 8),
             Text(
               '$value',
@@ -400,10 +372,7 @@ class _SummaryCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 10,
-                color: AppColors.secondary,
-              ),
+              style: const TextStyle(fontSize: 10, color: AppColors.secondary),
             ),
           ],
         ),
@@ -528,13 +497,8 @@ class _FilterButton extends StatelessWidget {
           fontSize: 12,
         ),
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 9,
-          vertical: 5,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       ),
     );
   }
@@ -568,9 +532,7 @@ class _TaskCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: task.isCompleted
-              ? AppColors.lightGreen
-              : Colors.transparent,
+          color: task.isCompleted ? AppColors.lightGreen : Colors.transparent,
         ),
         boxShadow: [
           BoxShadow(
@@ -657,27 +619,27 @@ class _TaskCard extends StatelessWidget {
                   ],
                   const SizedBox(height: 7),
                   if (task.isOverdue)
-                  Container(
-                    margin: const EdgeInsets.only(top: 7),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Overdue',
-                      style: TextStyle(
-                        color: Colors.redAccent,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
+                    Container(
+                      margin: const EdgeInsets.only(top: 7),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
                       ),
-                    ),
-                  )
-                else
-                  _TaskStatus(isCompleted: task.isCompleted),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Overdue',
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    )
+                  else
+                    _TaskStatus(isCompleted: task.isCompleted),
                 ],
               ),
             ),
@@ -687,10 +649,7 @@ class _TaskCard extends StatelessWidget {
               if (value == 'edit') onEdit();
               if (value == 'delete') onDelete();
             },
-            icon: const Icon(
-              Icons.more_vert,
-              color: AppColors.textSecondary,
-            ),
+            icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
             itemBuilder: (_) => const [
               PopupMenuItem(
                 value: 'edit',
@@ -706,11 +665,7 @@ class _TaskCard extends StatelessWidget {
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.delete_outline,
-                      color: Colors.red,
-                      size: 18,
-                    ),
+                    Icon(Icons.delete_outline, color: Colors.red, size: 18),
                     SizedBox(width: 9),
                     Text('Delete Task'),
                   ],
@@ -731,21 +686,14 @@ class _TaskCard extends StatelessWidget {
 class _TaskStatus extends StatelessWidget {
   final bool isCompleted;
 
-  const _TaskStatus({
-    required this.isCompleted,
-  });
+  const _TaskStatus({required this.isCompleted});
 
   @override
   Widget build(BuildContext context) {
-    final color = isCompleted
-        ? AppColors.secondary
-        : Colors.orange.shade700;
+    final color = isCompleted ? AppColors.secondary : Colors.orange.shade700;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: isCompleted
             ? AppColors.lightGreen
@@ -795,10 +743,7 @@ class _EmptyTasks extends StatelessWidget {
             const SizedBox(height: 6),
             const Text(
               'Add a new task to get started.',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
           ],
         ),
@@ -815,10 +760,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final Future<void> Function() onRetry;
 
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -828,18 +770,12 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.redAccent,
-              size: 50,
-            ),
+            const Icon(Icons.error_outline, color: Colors.redAccent, size: 50),
             const SizedBox(height: 15),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-              ),
+              style: const TextStyle(color: AppColors.textPrimary),
             ),
             const SizedBox(height: 18),
             ElevatedButton(
@@ -865,10 +801,7 @@ class _ErrorBanner extends StatelessWidget {
   final String message;
   final VoidCallback onClose;
 
-  const _ErrorBanner({
-    required this.message,
-    required this.onClose,
-  });
+  const _ErrorBanner({required this.message, required this.onClose});
 
   @override
   Widget build(BuildContext context) {
@@ -880,19 +813,12 @@ class _ErrorBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: Colors.redAccent,
-            size: 20,
-          ),
+          const Icon(Icons.error_outline, color: Colors.redAccent, size: 20),
           const SizedBox(width: 9),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: Colors.redAccent,
-                fontSize: 11,
-              ),
+              style: const TextStyle(color: Colors.redAccent, fontSize: 11),
             ),
           ),
           IconButton(
@@ -914,9 +840,7 @@ class _ErrorBanner extends StatelessWidget {
 class _TaskFormDialog extends StatefulWidget {
   final Task? task;
 
-  const _TaskFormDialog({
-    this.task,
-  });
+  const _TaskFormDialog({this.task});
 
   @override
   State<_TaskFormDialog> createState() => _TaskFormDialogState();
@@ -941,9 +865,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
 
     final task = widget.task;
 
-    _titleController = TextEditingController(
-      text: task?.title ?? '',
-    );
+    _titleController = TextEditingController(text: task?.title ?? '');
 
     _descriptionController = TextEditingController(
       text: task?.description ?? '',
@@ -955,9 +877,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       final parts = task.time.split(':');
 
       final hour = int.tryParse(parts[0]) ?? 0;
-      final minute = parts.length > 1
-          ? int.tryParse(parts[1]) ?? 0
-          : 0;
+      final minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
 
       _selectedTime = TimeOfDay(
         hour: hour.clamp(0, 23),
@@ -984,9 +904,8 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: AppColors.primary,
-            ),
+            colorScheme: Theme.of(context).colorScheme
+                .copyWith(primary: AppColors.primary),
           ),
           child: child!,
         );
@@ -1007,9 +926,8 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: AppColors.primary,
-            ),
+            colorScheme: Theme.of(context).colorScheme
+                .copyWith(primary: AppColors.primary),
           ),
           child: child!,
         );
@@ -1081,9 +999,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          isEditing
-              ? 'Task updated successfully.'
-              : 'Task added successfully.',
+          isEditing ? 'Task updated successfully.' : 'Task added successfully.',
         ),
         backgroundColor: AppColors.primary,
       ),
@@ -1093,9 +1009,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
         isEditing ? 'Edit Task' : 'Create New Task',
         style: const TextStyle(
@@ -1189,9 +1103,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _isSaving
-              ? null
-              : () => Navigator.pop(context),
+          onPressed: _isSaving ? null : () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
         ElevatedButton(
@@ -1240,23 +1152,14 @@ class _DateTimeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        icon,
-        color: AppColors.secondary,
-      ),
+      leading: Icon(icon, color: AppColors.secondary),
       title: Text(
         title,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
         value,
-        style: const TextStyle(
-          fontSize: 12,
-          color: AppColors.textSecondary,
-        ),
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
       ),
       trailing: const Icon(
         Icons.edit_calendar_outlined,

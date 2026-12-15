@@ -41,9 +41,7 @@ class HabitTrackerPage extends StatelessWidget {
       builder: (context, provider, child) {
         if (provider.isLoading && provider.habits.isEmpty) {
           return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primary,
-            ),
+            child: CircularProgressIndicator(color: AppColors.primary),
           );
         }
 
@@ -96,12 +94,15 @@ class HabitTrackerPage extends StatelessWidget {
               if (provider.habits.isEmpty)
                 _buildEmptyState()
               else
-                ...provider.habits.map(
-                  (habit) => _buildHabitCard(
-                    context,
-                    provider,
-                    habit,
-                  ),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: provider.habits.length,
+                  itemBuilder: (context, index) {
+                    final habit = provider.habits[index];
+
+                    return _buildHabitCard(context, provider, habit);
+                  },
                 ),
               const SizedBox(height: 20),
             ],
@@ -118,16 +119,14 @@ class HabitTrackerPage extends StatelessWidget {
         Text(
           'Build Better Habits',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 6),
         const Text(
           'Konsisten melakukan kebiasaan baik setiap hari.',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -147,10 +146,7 @@ class HabitTrackerPage extends StatelessWidget {
         children: [
           const Text(
             'Daily Progress',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 14),
           ),
           const SizedBox(height: 10),
           Row(
@@ -178,18 +174,13 @@ class HabitTrackerPage extends StatelessWidget {
               value: provider.progress,
               minHeight: 9,
               backgroundColor: Colors.white24,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.accent,
-              ),
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accent),
             ),
           ),
           const SizedBox(height: 10),
           const Text(
             'Terus pertahankan kebiasaan baikmu!',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 12),
           ),
         ],
       ),
@@ -197,15 +188,7 @@ class HabitTrackerPage extends StatelessWidget {
   }
 
   Widget _buildWeeklyOverview(HabitProvider provider) {
-    const dayNames = [
-      'Sen',
-      'Sel',
-      'Rab',
-      'Kam',
-      'Jum',
-      'Sab',
-      'Min',
-    ];
+    const dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,10 +228,7 @@ class HabitTrackerPage extends StatelessWidget {
                         : AppColors.lightGreen,
                     borderRadius: BorderRadius.circular(12),
                     border: isToday
-                        ? Border.all(
-                            color: AppColors.accent,
-                            width: 2,
-                          )
+                        ? Border.all(color: AppColors.accent, width: 2)
                         : null,
                   ),
                   child: Text(
@@ -276,10 +256,7 @@ class HabitTrackerPage extends StatelessWidget {
         const SizedBox(height: 6),
         const Text(
           'Angka di bawah tanggal menunjukkan jumlah habit yang diselesaikan.',
-          style: TextStyle(
-            fontSize: 11,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -302,9 +279,7 @@ class HabitTrackerPage extends StatelessWidget {
           onPressed: () => _showHabitDialog(context),
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Add Habit'),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-          ),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
         ),
       ],
     );
@@ -319,26 +294,17 @@ class HabitTrackerPage extends StatelessWidget {
       ),
       child: const Column(
         children: [
-          Icon(
-            Icons.flag_outlined,
-            size: 42,
-            color: AppColors.secondary,
-          ),
+          Icon(Icons.flag_outlined, size: 42, color: AppColors.secondary),
           SizedBox(height: 12),
           Text(
             'Belum ada habit',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           SizedBox(height: 6),
           Text(
             'Tekan Add Habit untuk membuat kebiasaan baru.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -386,8 +352,7 @@ class HabitTrackerPage extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
-                    decoration:
-                        completed ? TextDecoration.lineThrough : null,
+                    decoration: completed ? TextDecoration.lineThrough : null,
                   ),
                 ),
                 if (habit.description.isNotEmpty) ...[
@@ -429,14 +394,8 @@ class HabitTrackerPage extends StatelessWidget {
               }
             },
             itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'edit',
-                child: Text('Edit'),
-              ),
-              PopupMenuItem(
-                value: 'delete',
-                child: Text('Delete'),
-              ),
+              PopupMenuItem(value: 'edit', child: Text('Edit')),
+              PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
           ),
         ],
@@ -444,10 +403,7 @@ class HabitTrackerPage extends StatelessWidget {
     );
   }
 
-  Future<void> _showHabitDialog(
-    BuildContext context, {
-    Habit? habit,
-  }) {
+  Future<void> _showHabitDialog(BuildContext context, {Habit? habit}) {
     return showDialog<void>(
       context: context,
       builder: (_) => _HabitFormDialog(
@@ -468,9 +424,7 @@ class HabitTrackerPage extends StatelessWidget {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Hapus Habit?'),
-          content: Text(
-            'Apakah kamu yakin ingin menghapus "${habit.title}"?',
-          ),
+          content: Text('Apakah kamu yakin ingin menghapus "${habit.title}"?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
@@ -478,9 +432,7 @@ class HabitTrackerPage extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
               child: const Text('Hapus'),
             ),
           ],
@@ -564,8 +516,7 @@ class _HabitFormDialogState extends State<_HabitFormDialog> {
       description: _descriptionController.text.trim(),
       iconCode: _selectedIcon,
       colorValue: _selectedColor,
-      createdAt:
-          widget.habit?.createdAt ?? DateTime.now().toIso8601String(),
+      createdAt: widget.habit?.createdAt ?? DateTime.now().toIso8601String(),
       isActive: true,
     );
 
@@ -694,9 +645,7 @@ class _HabitFormDialogState extends State<_HabitFormDialog> {
         ),
         FilledButton(
           onPressed: _isSaving ? null : _save,
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-          ),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
           child: _isSaving
               ? const SizedBox(
                   width: 18,

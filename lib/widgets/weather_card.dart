@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/weather_model.dart';
@@ -65,11 +64,7 @@ class _WeatherCardState extends State<WeatherCard> {
     if (snapshot.connectionState == ConnectionState.waiting) {
       return const SizedBox(
         height: 130,
-        child: Center(
-          child: CircularProgressIndicator(
-            color: Colors.white,
-          ),
-        ),
+        child: Center(child: CircularProgressIndicator(color: Colors.white)),
       );
     }
 
@@ -111,11 +106,7 @@ class _WeatherCardState extends State<WeatherCard> {
       children: [
         const Row(
           children: [
-            Icon(
-              Icons.location_on_rounded,
-              color: Colors.white70,
-              size: 18,
-            ),
+            Icon(Icons.location_on_rounded, color: Colors.white70, size: 18),
             SizedBox(width: 5),
             Text(
               'Padang, Sumatera Barat',
@@ -125,10 +116,7 @@ class _WeatherCardState extends State<WeatherCard> {
               ),
             ),
             Spacer(),
-            Icon(
-              Icons.cloud_rounded,
-              color: Colors.white70,
-            ),
+            Icon(Icons.cloud_rounded, color: Colors.white70),
           ],
         ),
         const SizedBox(height: 20),
@@ -154,10 +142,7 @@ class _WeatherCardState extends State<WeatherCard> {
                 ),
                 Text(
                   weather.condition,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ],
             ),
@@ -187,20 +172,13 @@ class _WeatherCardState extends State<WeatherCard> {
         const SizedBox(height: 12),
         Text(
           'Diperbarui: ${weather.time.replaceFirst('T', ' ')}',
-          style: const TextStyle(
-            color: Colors.white60,
-            fontSize: 11,
-          ),
+          style: const TextStyle(color: Colors.white60, fontSize: 11),
         ),
       ],
     );
   }
 
-  Widget _weatherInfo(
-    IconData icon,
-    String label,
-    String value,
-  ) {
+  Widget _weatherInfo(IconData icon, String label, String value) {
     return Row(
       children: [
         Icon(icon, color: Colors.white70, size: 21),
@@ -210,10 +188,7 @@ class _WeatherCardState extends State<WeatherCard> {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white60,
-                fontSize: 11,
-              ),
+              style: const TextStyle(color: Colors.white60, fontSize: 11),
             ),
             Text(
               value,

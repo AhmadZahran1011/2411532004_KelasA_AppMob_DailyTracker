@@ -63,8 +63,7 @@ class HabitProvider extends ChangeNotifier {
       for (final habit in _habits) {
         if (habit.id == null) continue;
 
-        _completionDates[habit.id!] =
-            await _database.getHabitCompletionDates(
+        _completionDates[habit.id!] = await _database.getHabitCompletionDates(
           habit.id!,
           startDate,
           today,
@@ -107,10 +106,7 @@ class HabitProvider extends ChangeNotifier {
     _error = null;
 
     final date = _dateKey(today);
-    final dates = _completionDates.putIfAbsent(
-      habit.id!,
-      () => <String>{},
-    );
+    final dates = _completionDates.putIfAbsent(habit.id!, () => <String>{});
 
     if (dates.contains(date)) {
       dates.remove(date);

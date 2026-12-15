@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,10 +13,7 @@ import 'task_detail_page.dart';
 class DashboardPage extends StatelessWidget {
   final ValueChanged<int> onNavigate;
 
-  const DashboardPage({
-    super.key,
-    required this.onNavigate,
-  });
+  const DashboardPage({super.key, required this.onNavigate});
 
   static const List<IconData> _habitIcons = [
     Icons.flag_rounded,
@@ -101,41 +97,41 @@ class DashboardPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              // GREETING
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          todayDate,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
+                // GREETING
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            todayDate,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 7),
-                        const Text(
-                          'Welcome back! 👋',
-                          style: TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                          const SizedBox(height: 7),
+                          const Text(
+                            'Welcome back! 👋',
+                            style: TextStyle(
+                              fontSize: 23,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          "Let's make today productive.",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
+                          const SizedBox(height: 4),
+                          const Text(
+                            "Let's make today productive.",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                     GestureDetector(
                       onTap: () {
                         Navigator.of(context).push(
@@ -158,180 +154,214 @@ class DashboardPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ],
+                ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              const WeatherCard(),
-
-              const SizedBox(height: 20),
-
-              // DAILY PROGRESS
-              ProgressCard(
-                completed: completedToday,
-                total: todayTasks.length,
-              ),
-
-              const SizedBox(height: 24),
-
-              // DAILY OVERVIEW
-              const SectionTitle(title: 'Daily Overview'),
-
-              const SizedBox(height: 10),
-
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.15,
-                children: [
-                  QuickStatCard(
-                    title: 'Total Tasks',
-                    value: '${todayTasks.length}',
-                    subtitle: 'Tasks planned today',
-                    icon: Icons.list_alt_rounded,
-                    iconColor: AppColors.secondary,
-                  ),
-                  QuickStatCard(
-                    title: 'Completed',
-                    value: '$completedToday',
-                    subtitle: 'Tasks finished',
-                    icon: Icons.check_circle_outline_rounded,
-                    iconColor: AppColors.secondary,
-                  ),
-                  QuickStatCard(
-                    title: 'Pending',
-                    value: '${pendingToday.length}',
-                    subtitle: 'Tasks remaining',
-                    icon: Icons.pending_actions_rounded,
-                    iconColor: AppColors.accent,
-                  ),
-                  QuickStatCard(
-                    title: 'Overdue',
-                    value: '${provider.overdueTasks}',
-                    subtitle: 'Tasks past deadline',
-                    icon: Icons.warning_amber_rounded,
-                    iconColor: AppColors.accent,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 25),
-
-              // TODAY'S TASKS
-              SectionTitle(
-                title: "Today's Tasks",
-                actionLabel: 'See all',
-                onAction: () => onNavigate(1),
-              ),
-
-              const SizedBox(height: 10),
-
-              if (provider.isLoading && todayTasks.isEmpty)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: CircularProgressIndicator(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                )
-              else if (todayTasks.isEmpty)
-                _DashboardEmptyState(
-                  message: 'No tasks planned for today.',
-                  actionLabel: 'Create a task',
-                  onTap: () => onNavigate(1),
-                )
-              else
-                ...todayTasks.take(3).map(
-                  (task) => TaskPreviewTile(
-                    title: task.title,
-                    time: task.time,
-                    isCompleted: task.isCompleted,
-                    onChanged: (value) {
-                      if (task.id != null && value != task.isCompleted) {
-                        provider.toggleTask(task.id!);
+                // PRODUCTIVITY BANNER (NETWORK IMAGE)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.network(
+                    'https://images.unsplash.com/photo-1499750310107-5fef28a66643',
+                    width: double.infinity,
+                    height: 180,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) {
+                        return child;
                       }
+                      return const SizedBox(
+                        height: 180,
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return const SizedBox(
+                        height: 180,
+                        child: Center(
+                          child: Icon(Icons.broken_image_outlined, size: 45),
+                        ),
+                      );
                     },
                   ),
                 ),
 
-              const SizedBox(height: 15),
+                const SizedBox(height: 20),
 
-              // HABITS
-              SectionTitle(
-                title: 'My Habits',
-                actionLabel: 'See all',
-                onAction: () => onNavigate(2),
-              ),
+                const WeatherCard(),
 
-              const SizedBox(height: 10),
+                const SizedBox(height: 20),
 
-              if (previewHabits.isEmpty)
-                _DashboardEmptyState(
-                  message: 'No habits created yet.',
-                  actionLabel: 'Create a habit',
-                  onTap: () => onNavigate(2),
-                )
-              else
-                Row(
+                // DAILY PROGRESS
+                ProgressCard(
+                  completed: completedToday,
+                  total: todayTasks.length,
+                ),
+
+                const SizedBox(height: 24),
+
+                // DAILY OVERVIEW
+                const SectionTitle(title: 'Daily Overview'),
+
+                const SizedBox(height: 10),
+
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.15,
                   children: [
-                    for (int i = 0; i < previewHabits.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 12),
-                      HabitPreviewCard(
-                        title: previewHabits[i].title,
-                        subtitle: habitProvider.isCompletedToday(
-                                previewHabits[i])
-                            ? 'Completed today'
-                            : 'Not completed yet',
-                        icon: _resolveHabitIcon(previewHabits[i].iconCode),
-                        backgroundColor: Color(previewHabits[i].colorValue)
-                            .withValues(alpha: 0.14),
-                        iconColor: Color(previewHabits[i].colorValue),
-                      ),
-                    ],
+                    QuickStatCard(
+                      title: 'Total Tasks',
+                      value: '${todayTasks.length}',
+                      subtitle: 'Tasks planned today',
+                      icon: Icons.list_alt_rounded,
+                      iconColor: AppColors.secondary,
+                    ),
+                    QuickStatCard(
+                      title: 'Completed',
+                      value: '$completedToday',
+                      subtitle: 'Tasks finished',
+                      icon: Icons.check_circle_outline_rounded,
+                      iconColor: AppColors.secondary,
+                    ),
+                    QuickStatCard(
+                      title: 'Pending',
+                      value: '${pendingToday.length}',
+                      subtitle: 'Tasks remaining',
+                      icon: Icons.pending_actions_rounded,
+                      iconColor: AppColors.accent,
+                    ),
+                    QuickStatCard(
+                      title: 'Overdue',
+                      value: '${provider.overdueTasks}',
+                      subtitle: 'Tasks past deadline',
+                      icon: Icons.warning_amber_rounded,
+                      iconColor: AppColors.accent,
+                    ),
                   ],
                 ),
 
-              const SizedBox(height: 25),
+                const SizedBox(height: 25),
 
-              // TODAY'S SCHEDULE
-              SectionTitle(
-                title: "Today's Schedule",
-                actionLabel: 'See all',
-                onAction: () => onNavigate(3),
-              ),
+                // TODAY'S TASKS
+                SectionTitle(
+                  title: "Today's Tasks",
+                  actionLabel: 'See all',
+                  onAction: () => onNavigate(1),
+                ),
 
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-              if (upcomingToday.isEmpty)
-                const _DashboardEmptyState(
-                  message: 'No upcoming tasks for today.',
-                )
-              else
-                  ...upcomingToday.take(3).map(
-                    (task) => GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => TaskDetailPage(task: task),
-                          ),
-                        );
-                      },
-                      child: _ScheduleTile(
-                        task: task,
-                        color: task.isOverdue
-                            ? Colors.redAccent
-                            : AppColors.secondary,
+                if (provider.isLoading && todayTasks.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
                       ),
                     ),
+                  )
+                else if (todayTasks.isEmpty)
+                  _DashboardEmptyState(
+                    message: 'No tasks planned for today.',
+                    actionLabel: 'Create a task',
+                    onTap: () => onNavigate(1),
+                  )
+                else
+                  ...todayTasks
+                      .take(3)
+                      .map(
+                        (task) => TaskPreviewTile(
+                          title: task.title,
+                          time: task.time,
+                          isCompleted: task.isCompleted,
+                          onChanged: (value) {
+                            if (task.id != null && value != task.isCompleted) {
+                              provider.toggleTask(task.id!);
+                            }
+                          },
+                        ),
+                      ),
+
+                const SizedBox(height: 15),
+
+                // HABITS
+                SectionTitle(
+                  title: 'My Habits',
+                  actionLabel: 'See all',
+                  onAction: () => onNavigate(2),
+                ),
+
+                const SizedBox(height: 10),
+
+                if (previewHabits.isEmpty)
+                  _DashboardEmptyState(
+                    message: 'No habits created yet.',
+                    actionLabel: 'Create a habit',
+                    onTap: () => onNavigate(2),
+                  )
+                else
+                  Row(
+                    children: [
+                      for (int i = 0; i < previewHabits.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        HabitPreviewCard(
+                          title: previewHabits[i].title,
+                          subtitle:
+                              habitProvider.isCompletedToday(previewHabits[i])
+                              ? 'Completed today'
+                              : 'Not completed yet',
+                          icon: _resolveHabitIcon(previewHabits[i].iconCode),
+                          backgroundColor: Color(previewHabits[i].colorValue)
+                              .withValues(alpha: 0.14),
+                          iconColor: Color(previewHabits[i].colorValue),
+                        ),
+                      ],
+                    ],
                   ),
-            ],
+
+                const SizedBox(height: 25),
+
+                // TODAY'S SCHEDULE
+                SectionTitle(
+                  title: "Today's Schedule",
+                  actionLabel: 'See all',
+                  onAction: () => onNavigate(3),
+                ),
+
+                const SizedBox(height: 10),
+
+                if (upcomingToday.isEmpty)
+                  const _DashboardEmptyState(
+                    message: 'No upcoming tasks for today.',
+                  )
+                else
+                  ...upcomingToday
+                      .take(3)
+                      .map(
+                        (task) => GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => TaskDetailPage(task: task),
+                              ),
+                            );
+                          },
+                          child: _ScheduleTile(
+                            task: task,
+                            color: task.isOverdue
+                                ? Colors.redAccent
+                                : AppColors.secondary,
+                          ),
+                        ),
+                      ),
+              ],
+            ),
           ),
-        ),
         );
       },
     );
@@ -405,10 +435,7 @@ class _ScheduleTile extends StatelessWidget {
   final Task task;
   final Color color;
 
-  const _ScheduleTile({
-    required this.task,
-    required this.color,
-  });
+  const _ScheduleTile({required this.task, required this.color});
 
   @override
   Widget build(BuildContext context) {

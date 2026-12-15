@@ -27,6 +27,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: 'Poppins',
       scaffoldBackgroundColor: AppColors.background,
 
       colorScheme:
@@ -60,6 +61,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: 'Poppins',
       scaffoldBackgroundColor: AppColors.darkBackground,
 
       colorScheme:

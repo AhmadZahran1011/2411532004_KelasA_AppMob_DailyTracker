@@ -1,4 +1,3 @@
-
 class Task {
   final int? id;
   final String title;
@@ -43,16 +42,9 @@ class Task {
   DateTime get scheduledDateTime {
     final parts = time.split(':');
     final hour = int.tryParse(parts[0]) ?? 0;
-    final minute =
-        parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    final minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
 
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-      hour,
-      minute,
-    );
+    return DateTime(date.year, date.month, date.day, hour, minute);
   }
 
   bool get isToday {
@@ -64,14 +56,11 @@ class Task {
   }
 
   bool get isUpcoming {
-    return dateOnly.isAfter(
-      DateTime.now().dateOnly,
-    );
+    return dateOnly.isAfter(DateTime.now().dateOnly);
   }
 
   bool get isOverdue {
-    return !isCompleted &&
-        scheduledDateTime.isBefore(DateTime.now());
+    return !isCompleted && scheduledDateTime.isBefore(DateTime.now());
   }
 
   bool get isPending => !isCompleted;

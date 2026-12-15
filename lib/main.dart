@@ -1,4 +1,3 @@
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -21,9 +20,7 @@ import 'providers/settings_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const DailyTrackerApp());
 }
@@ -38,12 +35,8 @@ class DailyTrackerApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => SettingsProvider()..loadSettings(),
         ),
-        ChangeNotifierProvider(
-          create: (_) => TaskProvider()..loadTasks(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => HabitProvider()..loadHabits(),
-        ),
+        ChangeNotifierProvider(create: (_) => TaskProvider()..loadTasks()),
+        ChangeNotifierProvider(create: (_) => HabitProvider()..loadHabits()),
       ],
       child: Consumer<SettingsProvider>(
         builder: (context, settings, child) {
@@ -67,7 +60,6 @@ class DailyTrackerApp extends StatelessWidget {
   }
 }
 
-
 // ==========================================
 // MAIN NAVIGATION
 // ==========================================
@@ -76,12 +68,10 @@ class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
   @override
-  State<MainNavigationPage> createState() =>
-      _MainNavigationPageState();
+  State<MainNavigationPage> createState() => _MainNavigationPageState();
 }
 
-class _MainNavigationPageState
-    extends State<MainNavigationPage> {
+class _MainNavigationPageState extends State<MainNavigationPage> {
   int _selectedIndex = 0;
 
   static const List<String> _titles = [
@@ -116,10 +106,7 @@ class _MainNavigationPageState
       appBar: AppBar(
         title: Text(
           _titles[_selectedIndex],
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 19,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
         actions: [
           Padding(
@@ -127,24 +114,16 @@ class _MainNavigationPageState
             child: IconButton(
               tooltip: 'Profil & Pengaturan',
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ProfilePage(),
-                  ),
-                );
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const ProfilePage()));
               },
-              icon: const Icon(
-                Icons.account_circle_outlined,
-                size: 27,
-              ),
+              icon: const Icon(Icons.account_circle_outlined, size: 27),
             ),
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectTab,
@@ -218,11 +197,7 @@ class FeaturePlaceholder extends StatelessWidget {
                 color: AppColors.lightGreen,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                color: AppColors.primary,
-                size: 42,
-              ),
+              child: Icon(icon, color: AppColors.primary, size: 42),
             ),
             const SizedBox(height: 20),
             Text(
@@ -237,9 +212,7 @@ class FeaturePlaceholder extends StatelessWidget {
             Text(
               description,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-              ),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 15),
             const Text(

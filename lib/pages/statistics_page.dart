@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -56,9 +55,7 @@ class StatisticsPage extends StatelessWidget {
                 const SizedBox(height: 6),
                 const Text(
                   'Pantau perkembangan aktivitas harianmu.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 22),
 
@@ -181,9 +178,7 @@ class StatisticsPage extends StatelessWidget {
               value: progress.clamp(0.0, 1.0),
               minHeight: 10,
               backgroundColor: AppColors.lightGreen,
-              valueColor: const AlwaysStoppedAnimation(
-                AppColors.primary,
-              ),
+              valueColor: const AlwaysStoppedAnimation(AppColors.primary),
             ),
           ),
         ],
@@ -191,12 +186,7 @@ class StatisticsPage extends StatelessWidget {
     );
   }
 
-  Widget _statItem(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
+  Widget _statItem(String label, String value, IconData icon, Color color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -212,10 +202,7 @@ class StatisticsPage extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 11,
-            color: AppColors.textSecondary,
-          ),
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -248,15 +235,7 @@ class StatisticsPage extends StatelessWidget {
 
     final chartMax = maxValue == 0 ? 1 : maxValue;
 
-    const dayNames = [
-      'Sen',
-      'Sel',
-      'Rab',
-      'Kam',
-      'Jum',
-      'Sab',
-      'Min',
-    ];
+    const dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -278,10 +257,7 @@ class StatisticsPage extends StatelessWidget {
           const SizedBox(height: 5),
           const Text(
             'Jumlah tugas yang diselesaikan setiap hari.',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -290,9 +266,7 @@ class StatisticsPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: List.generate(7, (index) {
                 final count = completedPerDay[index];
-                final height = count == 0
-                    ? 5.0
-                    : (count / chartMax) * 105;
+                final height = count == 0 ? 5.0 : (count / chartMax) * 105;
 
                 return Expanded(
                   child: Column(
@@ -333,11 +307,7 @@ class StatisticsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHabitOverview(
-    int total,
-    int completedToday,
-    double progress,
-  ) {
+  Widget _buildHabitOverview(int total, int completedToday, double progress) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -361,9 +331,7 @@ class StatisticsPage extends StatelessWidget {
             children: [
               const Text(
                 'Habits completed today',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
               Text(
                 '$completedToday / $total',
@@ -381,9 +349,7 @@ class StatisticsPage extends StatelessWidget {
               value: progress.clamp(0.0, 1.0),
               minHeight: 10,
               backgroundColor: AppColors.lightGreen,
-              valueColor: const AlwaysStoppedAnimation(
-                AppColors.secondary,
-              ),
+              valueColor: const AlwaysStoppedAnimation(AppColors.secondary),
             ),
           ),
           const SizedBox(height: 10),
@@ -399,11 +365,7 @@ class StatisticsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildAdditionalStats(
-    int today,
-    int overdue,
-    int upcoming,
-  ) {
+  Widget _buildAdditionalStats(int today, int overdue, int upcoming) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -422,11 +384,7 @@ class StatisticsPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _insightRow(
-            Icons.today_rounded,
-            'Today Tasks',
-            today.toString(),
-          ),
+          _insightRow(Icons.today_rounded, 'Today Tasks', today.toString()),
           const Divider(height: 22),
           _insightRow(
             Icons.warning_amber_rounded,
@@ -444,11 +402,7 @@ class StatisticsPage extends StatelessWidget {
     );
   }
 
-  Widget _insightRow(
-    IconData icon,
-    String label,
-    String value,
-  ) {
+  Widget _insightRow(IconData icon, String label, String value) {
     return Row(
       children: [
         Icon(icon, color: AppColors.secondary, size: 21),
@@ -456,9 +410,7 @@ class StatisticsPage extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-            ),
+            style: const TextStyle(color: AppColors.textSecondary),
           ),
         ),
         Text(

@@ -8,10 +8,7 @@ import '../utils/app_theme.dart';
 class SchedulePage extends StatefulWidget {
   final ValueChanged<int> onNavigate;
 
-  const SchedulePage({
-    super.key,
-    required this.onNavigate,
-  });
+  const SchedulePage({super.key, required this.onNavigate});
 
   @override
   State<SchedulePage> createState() => _SchedulePageState();
@@ -29,9 +26,7 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   bool _isSameDate(DateTime a, DateTime b) {
-    return a.year == b.year &&
-        a.month == b.month &&
-        a.day == b.day;
+    return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
   List<DateTime> get _weekDates {
@@ -39,19 +34,24 @@ class _SchedulePageState extends State<SchedulePage> {
 
     return List.generate(
       7,
-      (index) => DateTime(
-        today.year,
-        today.month,
-        today.day + (index - 3),
-      ),
+      (index) => DateTime(today.year, today.month, today.day + (index - 3)),
     );
   }
 
   String _monthName(int month) {
     const months = [
-      'Januari', 'Februari', 'Maret', 'April',
-      'Mei', 'Juni', 'Juli', 'Agustus',
-      'September', 'Oktober', 'November', 'Desember',
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
 
     return months[month - 1];
@@ -79,9 +79,7 @@ class _SchedulePageState extends State<SchedulePage> {
       return _isSameDate(task.date, _selectedDate);
     }).toList();
 
-    result.sort(
-      (a, b) => a.scheduledDateTime.compareTo(b.scheduledDateTime),
-    );
+    result.sort((a, b) => a.scheduledDateTime.compareTo(b.scheduledDateTime));
 
     return result;
   }
@@ -91,8 +89,7 @@ class _SchedulePageState extends State<SchedulePage> {
     final provider = context.watch<TaskProvider>();
     final selectedTasks = _tasksForSelectedDate(provider.tasks);
 
-    final completed =
-        selectedTasks.where((task) => task.isCompleted).length;
+    final completed = selectedTasks.where((task) => task.isCompleted).length;
 
     final pending = selectedTasks.length - completed;
 
@@ -145,10 +142,7 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   Widget _buildHeader() {
-    final isToday = _isSameDate(
-      _selectedDate,
-      _dateOnly(DateTime.now()),
-    );
+    final isToday = _isSameDate(_selectedDate, _dateOnly(DateTime.now()));
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,8 +164,8 @@ class _SchedulePageState extends State<SchedulePage> {
                 isToday
                     ? 'Rencanakan aktivitas dan atur waktumu.'
                     : 'Agenda ${_selectedDate.day} '
-                        '${_monthName(_selectedDate.month)} '
-                        '${_selectedDate.year}.',
+                          '${_monthName(_selectedDate.month)} '
+                          '${_selectedDate.year}.',
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
@@ -225,10 +219,7 @@ class _SchedulePageState extends State<SchedulePage> {
         Row(
           children: _weekDates.map((date) {
             final selected = _isSameDate(date, _selectedDate);
-            final today = _isSameDate(
-              date,
-              _dateOnly(DateTime.now()),
-            );
+            final today = _isSameDate(date, _dateOnly(DateTime.now()));
 
             return Expanded(
               child: Padding(
@@ -334,10 +325,7 @@ class _SchedulePageState extends State<SchedulePage> {
               const Spacer(),
               Text(
                 '$pending belum selesai',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
             ],
           ),
@@ -378,15 +366,9 @@ class _SchedulePageState extends State<SchedulePage> {
     );
   }
 
-  Widget _buildTimeline(
-    List<Task> tasks,
-    TaskProvider provider,
-  ) {
+  Widget _buildTimeline(List<Task> tasks, TaskProvider provider) {
     final now = DateTime.now();
-    final isSelectedToday = _isSameDate(
-      _selectedDate,
-      _dateOnly(now),
-    );
+    final isSelectedToday = _isSameDate(_selectedDate, _dateOnly(now));
     final isWithinTimelineHours =
         now.hour >= _startHour && now.hour <= _endHour;
 
@@ -408,9 +390,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 : 0.0;
 
             return ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: _hourHeight,
-              ),
+              constraints: const BoxConstraints(minHeight: _hourHeight),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -433,10 +413,7 @@ class _SchedulePageState extends State<SchedulePage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: 8),
-                        Container(
-                          height: 1,
-                          color: AppColors.divider,
-                        ),
+                        Container(height: 1, color: AppColors.divider),
                         if (hourTasks.isNotEmpty)
                           Padding(
                             padding: EdgeInsets.fromLTRB(
@@ -449,10 +426,7 @@ class _SchedulePageState extends State<SchedulePage> {
                               children: [
                                 for (int i = 0; i < hourTasks.length; i++) ...[
                                   if (i > 0) const SizedBox(height: 8),
-                                  _buildTimelineTask(
-                                    hourTasks[i],
-                                    provider,
-                                  ),
+                                  _buildTimelineTask(hourTasks[i], provider),
                                 ],
                               ],
                             ),
@@ -482,10 +456,7 @@ class _SchedulePageState extends State<SchedulePage> {
                     ),
                   ),
                   Expanded(
-                    child: Container(
-                      height: 1.5,
-                      color: Colors.redAccent,
-                    ),
+                    child: Container(height: 1.5, color: Colors.redAccent),
                   ),
                 ],
               ),
@@ -495,25 +466,15 @@ class _SchedulePageState extends State<SchedulePage> {
     );
   }
 
-  Widget _buildTimelineTask(
-    Task task,
-    TaskProvider provider,
-  ) {
+  Widget _buildTimelineTask(Task task, TaskProvider provider) {
     final completed = task.isCompleted;
 
     return GestureDetector(
-      onTap: task.id != null
-          ? () => provider.toggleTask(task.id!)
-          : null,
+      onTap: task.id != null ? () => provider.toggleTask(task.id!) : null,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 11,
-          vertical: 9,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
         decoration: BoxDecoration(
-          color: completed
-              ? AppColors.lightGreen
-              : AppColors.lightYellow,
+          color: completed ? AppColors.lightGreen : AppColors.lightYellow,
           borderRadius: BorderRadius.circular(11),
           border: Border.all(
             color: completed
@@ -527,9 +488,7 @@ class _SchedulePageState extends State<SchedulePage> {
               width: 3,
               height: 32,
               decoration: BoxDecoration(
-                color: completed
-                    ? AppColors.secondary
-                    : AppColors.accent,
+                color: completed ? AppColors.secondary : AppColors.accent,
                 borderRadius: BorderRadius.circular(5),
               ),
             ),
@@ -546,8 +505,7 @@ class _SchedulePageState extends State<SchedulePage> {
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
-                      decoration:
-                          completed ? TextDecoration.lineThrough : null,
+                      decoration: completed ? TextDecoration.lineThrough : null,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -562,13 +520,9 @@ class _SchedulePageState extends State<SchedulePage> {
               ),
             ),
             Icon(
-              completed
-                  ? Icons.check_circle_rounded
-                  : Icons.schedule_rounded,
+              completed ? Icons.check_circle_rounded : Icons.schedule_rounded,
               size: 17,
-              color: completed
-                  ? AppColors.secondary
-                  : AppColors.accent,
+              color: completed ? AppColors.secondary : AppColors.accent,
             ),
           ],
         ),
@@ -576,10 +530,7 @@ class _SchedulePageState extends State<SchedulePage> {
     );
   }
 
-  Widget _buildOutsideTasks(
-    List<Task> tasks,
-    TaskProvider provider,
-  ) {
+  Widget _buildOutsideTasks(List<Task> tasks, TaskProvider provider) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -627,19 +578,14 @@ class _SchedulePageState extends State<SchedulePage> {
             'Tambahkan task melalui My Tasks agar aktivitas '
             'muncul di timeline harian.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 15),
           FilledButton.icon(
             onPressed: () => widget.onNavigate(1),
             icon: const Icon(Icons.add),
             label: const Text('Tambah Aktivitas'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
           ),
         ],
       ),
