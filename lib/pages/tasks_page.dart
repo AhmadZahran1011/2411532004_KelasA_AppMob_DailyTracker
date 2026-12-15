@@ -234,26 +234,86 @@ class TasksPage extends StatelessWidget {
                         itemBuilder: (context, index) {
                           final task = tasks[index];
 
-                          return _TaskCard(
-                            task: task,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => TaskDetailPage(task: task),
-                                ),
-                              );
+                          return Dismissible(
+                            key: ValueKey(
+                              task.id ?? '${task.title}-${task.time}-$index',
+                            ),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
+                              decoration: BoxDecoration(
+                                color: Colors.redAccent,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: Colors.white,
+                                size: 26,
+                              ),
+                            ),
+                            confirmDismiss: (_) async {
+                              if (task.id == null) return false;
+                              return await showDialog<bool>(
+                                    context: context,
+                                    builder: (dialogContext) => AlertDialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                      title: const Text('Hapus tugas?'),
+                                      content: Text(
+                                        'Tugas "${task.title}" akan dihapus secara permanen.',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.pop(dialogContext, false);
+                                          },
+                                          child: const Text('Batal'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.pop(dialogContext, true);
+                                          },
+                                          child: const Text(
+                                            'Hapus',
+                                            style: TextStyle(color: Colors.red),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ) ??
+                                  false;
                             },
-                            onToggle: () {
+                            onDismissed: (_) {
                               if (task.id != null) {
-                                provider.toggleTask(task.id!);
+                                context
+                                    .read<TaskProvider>()
+                                    .deleteTask(task.id!);
                               }
                             },
-                            onEdit: () {
-                              _showTaskForm(context, task: task);
-                            },
-                            onDelete: () {
-                              _confirmDelete(context, task);
-                            },
+                            child: _TaskCard(
+                              task: task,
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => TaskDetailPage(task: task),
+                                  ),
+                                );
+                              },
+                              onToggle: () {
+                                if (task.id != null) {
+                                  provider.toggleTask(task.id!);
+                                }
+                              },
+                              onEdit: () {
+                                _showTaskForm(context, task: task);
+                              },
+                              onDelete: () {
+                                _confirmDelete(context, task);
+                              },
+                            ),
                           );
                         },
                       ),
@@ -525,14 +585,18 @@ class _TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: task.isCompleted
+            ? AppColors.lightGreen.withValues(alpha: 0.65)
+            : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: task.isCompleted ? AppColors.lightGreen : Colors.transparent,
+          color: task.isCompleted ? AppColors.secondary : AppColors.divider,
         ),
         boxShadow: [
           BoxShadow(
@@ -552,6 +616,23 @@ class _TaskCard extends StatelessWidget {
             ),
             onChanged: (_) => onToggle(),
           ),
+          Hero(
+            tag: 'task-icon-${task.id ?? task.hashCode}',
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: AppColors.lightGreen,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.task_alt_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: InkWell(
               onTap: onTap,

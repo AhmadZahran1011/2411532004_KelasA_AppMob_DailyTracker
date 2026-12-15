@@ -5,7 +5,12 @@ import '../services/weather_service.dart';
 import '../utils/app_theme.dart';
 
 class WeatherCard extends StatefulWidget {
-  const WeatherCard({super.key});
+  final WeatherRepository weatherService;
+
+  const WeatherCard({
+    super.key,
+    this.weatherService = const WeatherService(),
+  });
 
   @override
   State<WeatherCard> createState() => _WeatherCardState();
@@ -21,7 +26,7 @@ class _WeatherCardState extends State<WeatherCard> {
   }
 
   void _loadWeather() {
-    _weatherFuture = WeatherService().getCurrentWeather();
+    _weatherFuture = widget.weatherService.getCurrentWeather();
   }
 
   IconData _weatherIcon(int code) {
@@ -87,7 +92,9 @@ class _WeatherCardState extends State<WeatherCard> {
           ),
           TextButton.icon(
             onPressed: () {
-              setState(_loadWeather);
+              setState(() {
+                _loadWeather();
+              });
             },
             icon: const Icon(Icons.refresh, color: Colors.white),
             label: const Text(
@@ -96,6 +103,18 @@ class _WeatherCardState extends State<WeatherCard> {
             ),
           ),
         ],
+      );
+    }
+
+    if (!snapshot.hasData) {
+      return const SizedBox(
+        height: 120,
+        child: Center(
+          child: Text(
+            'Data cuaca belum tersedia.',
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
       );
     }
 
